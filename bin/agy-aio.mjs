@@ -4,6 +4,7 @@
 import { readFileSync } from 'node:fs';
 
 import { c, banner, err as printError } from '../lib/ui.mjs';
+import { normalizeMirrorUrl } from '../lib/net.mjs';
 
 function readVersion() {
   try {
@@ -34,7 +35,8 @@ const GLOBAL_OPTIONS = {
   '--dry-run': { key: 'dryRun', kind: 'boolean' },
   '--json': { key: 'json', kind: 'boolean' },
   '--app-dir': { key: 'appDir', kind: 'path' },
-  '--plugins-dir': { key: 'pluginsDir', kind: 'path' }
+  '--plugins-dir': { key: 'pluginsDir', kind: 'path' },
+  '--mirror': { key: 'mirror', kind: 'string' }
 };
 
 const MAINTAIN_OPTIONS = {
@@ -50,7 +52,40 @@ const MAINTAIN_OPTIONS = {
   '--undo-cdp': { key: 'undoCdp', kind: 'boolean' },
   '--force-config': { key: 'forceConfig', kind: 'boolean' },
   '--rebuild': { key: 'rebuild', kind: 'boolean' },
-  '--allow-version-mismatch': { key: 'allowVersionMismatch', kind: 'boolean' }
+  '--allow-version-mismatch': { key: 'allowVersionMismatch', kind: 'boolean' },
+  '--boot-theme': { key: 'bootTheme', kind: 'string' },
+  '--voice-mode': { key: 'voiceMode', kind: 'enum', values: ['tts', 'pack', 'custom'] },
+  '--voice-pack': { key: 'voicePack', kind: 'string' }
+};
+
+const BOOT_OPTIONS = {
+  '--theme': { key: 'theme', kind: 'string' },
+  '--install-dir': { key: 'installDir', kind: 'path' },
+  '--clear-cache': { key: 'clearCache', kind: 'boolean' }
+};
+
+const PET_OPTIONS = {
+  '--no-launch': { key: 'noLaunch', kind: 'boolean' }
+};
+
+const FAST_OPTIONS = {
+  '--clear-cache': { key: 'clearCache', kind: 'boolean' }
+};
+
+const POWERTOOLS_OPTIONS = {
+  '--clear-cache': { key: 'clearCache', kind: 'boolean' },
+  '--purge': { key: 'purge', kind: 'boolean' }
+};
+
+const VOICE_OPTIONS = {
+  '--mode': { key: 'mode', kind: 'enum', values: ['tts', 'pack', 'custom'] },
+  '--pack': { key: 'pack', kind: 'string' },
+  '--volume': { key: 'volume', kind: 'string' },
+  '--text': { key: 'completeText', kind: 'string' },
+  '--error-text': { key: 'errorText', kind: 'string' },
+  '--file': { key: 'customCompleteFile', kind: 'path' },
+  '--error-file': { key: 'customErrorFile', kind: 'path' },
+  '--clear-cache': { key: 'clearCache', kind: 'boolean' }
 };
 
 const PROXY_OPTIONS = {
@@ -92,6 +127,12 @@ const COMMANDS = new Set([
   'restore',
   'proxy',
   'launch',
+  'boot',
+  'pet',
+  'voice',
+  'fast',
+  'powertools',
+  'panel',
   'update',
   'upgrade',
   'ui',
@@ -237,6 +278,12 @@ ${c.bold('命令')}
   ${c.cyan('restore')}     恢复官方文件并重新应用补丁
   ${c.cyan('proxy')}       查看/修改代理配置、测试连通性、构建或代理运行命令
   ${c.cyan('launch')}      以 CDP 调试模式启动 Antigravity
+  ${c.cyan('boot')}        安装或自由切换三套开机动画插画（gemini / claude / gpt）
+  ${c.cyan('pet')}         安装、启动或管理 AI 桌宠（antigravity-pet）
+  ${c.cyan('voice')}       配置、试听或安装完工语音提醒（agy-voice-notify）
+  ${c.cyan('fast')}        安装、检查或卸载 MCP 加速插件（agy-fast）
+  ${c.cyan('powertools')}  安装、查看或卸载原生界面增强（agy-powertools）
+  ${c.cyan('panel')}       安装、查看或卸载 Antigravity 侧栏控制面板插件（agy-aio）
   ${c.cyan('update')}      检查上游更新并按需应用
   ${c.cyan('upgrade')}     升级官方 Antigravity 客户端并自动恢复已启用补丁
   ${c.cyan('ui')}          启动本地 Web 控制面板（修改代理端口、分流规则与一键维护）
@@ -250,6 +297,7 @@ ${c.bold('通用选项')}
   --json                  以 JSON 输出（由具体命令支持）
   --app-dir <path>        指定 Antigravity 安装目录
   --plugins-dir <path>    指定胶囊插件目录
+  --mirror <url|id>       指定 GitHub 镜像站（如 ghfast / https://ghfast.top / direct）
 
 ${c.bold('安装 / 卸载 / 恢复选项')}
   --only <list>           仅处理指定组件（逗号分隔）
@@ -265,6 +313,9 @@ ${c.bold('安装 / 卸载 / 恢复选项')}
   --force-config          强制覆盖目标 config.json
   --rebuild               强制重新构建代理
   --allow-version-mismatch 允许汉化包与客户端版本不匹配（仅在你确认兼容时使用）
+  --boot-theme <name>     指定开机动画插画（gemini | claude | gpt，配合 --only boot）
+  --voice-mode <mode>     完工语音模式（tts | pack | custom，配合 --only voice）
+  --voice-pack <id>       完工语音包 ID（clean_chimes | peasant | glados | dota2_axe）
 
 ${c.bold('proxy 选项')}
   --host <host>           代理主机
@@ -300,6 +351,7 @@ ${c.bold('示例')}
   agy-aio proxy test
   agy-aio proxy run -- curl -sI https://www.google.com
   agy-aio ui
+  agy-aio boot use claude
   agy-aio launch --dry-run
   agy-aio update --apply
   agy-aio upgrade --check
@@ -409,6 +461,94 @@ async function handleProxy(rest, globalOpts) {
   await proxyModule.runProxyCmd(subcommand, [], merged);
 }
 
+async function handleBoot(rest, globalOpts) {
+  const spec = { ...GLOBAL_OPTIONS, ...BOOT_OPTIONS };
+  const opts = { ...globalOpts };
+  let index = 0;
+
+  while (index < rest.length && rest[index] !== '--' && rest[index].startsWith('-')) {
+    const parsed = readOption(rest, index, spec);
+    assignOption(opts, parsed);
+    index = parsed.nextIndex;
+  }
+
+  if (opts.version) {
+    printVersion();
+    return;
+  }
+
+  const bootModule = await import('../lib/commands/boot.mjs');
+  if (opts.help) {
+    bootModule.bootUsage();
+    return;
+  }
+
+  const subcommand = rest[index];
+  if (!subcommand) {
+    await bootModule.runBootCmd('status', [], opts);
+    return;
+  }
+
+  const tail = rest.slice(index + 1);
+  const { opts: tailOpts, positional } = parseOptions(tail, spec, { allowPositional: true });
+  const merged = { ...opts, ...tailOpts };
+
+  if (merged.version) {
+    printVersion();
+    return;
+  }
+  if (merged.help) {
+    bootModule.bootUsage();
+    return;
+  }
+
+  await bootModule.runBootCmd(subcommand, positional, merged);
+}
+
+async function handleSubcommandModule(modulePath, usageFnName, runFnName, extraSpec, rest, globalOpts) {
+  const spec = { ...GLOBAL_OPTIONS, ...extraSpec };
+  const opts = { ...globalOpts };
+  let index = 0;
+
+  while (index < rest.length && rest[index] !== '--' && rest[index].startsWith('-')) {
+    const parsed = readOption(rest, index, spec);
+    assignOption(opts, parsed);
+    index = parsed.nextIndex;
+  }
+
+  if (opts.version) {
+    printVersion();
+    return;
+  }
+
+  const mod = await import(modulePath);
+  if (opts.help) {
+    mod[usageFnName]();
+    return;
+  }
+
+  const subcommand = rest[index];
+  if (!subcommand) {
+    await mod[runFnName]('status', [], opts);
+    return;
+  }
+
+  const tail = rest.slice(index + 1);
+  const { opts: tailOpts, positional } = parseOptions(tail, spec, { allowPositional: true });
+  const merged = { ...opts, ...tailOpts };
+
+  if (merged.version) {
+    printVersion();
+    return;
+  }
+  if (merged.help) {
+    mod[usageFnName]();
+    return;
+  }
+
+  await mod[runFnName](subcommand, positional, merged);
+}
+
 async function dispatch(command, rest, globalOpts) {
   if (command === 'help') {
     printHelp();
@@ -417,6 +557,36 @@ async function dispatch(command, rest, globalOpts) {
 
   if (command === 'proxy') {
     await handleProxy(rest, globalOpts);
+    return;
+  }
+
+  if (command === 'boot') {
+    await handleBoot(rest, globalOpts);
+    return;
+  }
+
+  if (command === 'pet') {
+    await handleSubcommandModule('../lib/commands/pet.mjs', 'petUsage', 'runPetCmd', PET_OPTIONS, rest, globalOpts);
+    return;
+  }
+
+  if (command === 'voice') {
+    await handleSubcommandModule('../lib/commands/voice.mjs', 'voiceUsage', 'runVoiceCmd', VOICE_OPTIONS, rest, globalOpts);
+    return;
+  }
+
+  if (command === 'fast') {
+    await handleSubcommandModule('../lib/commands/fast.mjs', 'fastUsage', 'runFastCmd', FAST_OPTIONS, rest, globalOpts);
+    return;
+  }
+
+  if (command === 'powertools') {
+    await handleSubcommandModule('../lib/commands/powertools.mjs', 'powertoolsUsage', 'runPowertoolsCmd', POWERTOOLS_OPTIONS, rest, globalOpts);
+    return;
+  }
+
+  if (command === 'panel') {
+    await handleSubcommandModule('../lib/commands/panel.mjs', 'panelUsage', 'runPanelCmd', {}, rest, globalOpts);
     return;
   }
 
@@ -516,6 +686,14 @@ async function main(argv) {
 
   if (!COMMANDS.has(command)) {
     throw new UsageError(`未知命令: ${command}`);
+  }
+
+  if (globalOpts.mirror !== undefined) {
+    try {
+      process.env.AGY_AIO_GITHUB_MIRROR = normalizeMirrorUrl(globalOpts.mirror);
+    } catch (error) {
+      throw new UsageError(error.message);
+    }
   }
 
   await dispatch(command, argv.slice(index), globalOpts);

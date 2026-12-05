@@ -2,10 +2,23 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import http from 'node:http';
+import os from 'node:os';
+import path from 'node:path';
 
 import { normalizeVersionTag, compareVersions } from '../lib/version.mjs';
-import { getLatestRelease, getLatestReleaseFromWeb, parseExpandedAssetsHtml } from '../lib/net.mjs';
+import {
+  getLatestRelease,
+  getLatestReleaseFromWeb,
+  getLatestReleaseByPrefix,
+  parseExpandedAssetsHtml,
+  parseReleaseTagsHtml,
+  normalizeMirrorUrl,
+  applyGithubMirror,
+  saveMirrorConfig,
+  loadMirrorConfig
+} from '../lib/net.mjs';
 
 function listen(server) {
   return new Promise((resolve, reject) => {
@@ -219,4 +232,114 @@ test('getLatestRelease falls back to API when web lookup fails', async t => {
     getLatestReleaseFromWeb('owner/repo', { webBaseUrl: base }),
     /HTTP 500/
   );
+});
+
+test('parseReleaseTagsHtml and getLatestReleaseByPrefix select highest matching tag and ignore test tags', async t => {
+  const html = `
+    <a href="/wynneceles/ai-boot-animations/releases/tag/test-perf-1">test-perf-1</a>
+    <a href="/wynneceles/ai-boot-animations/releases/tag/v1.2.5">v1.2.5</a>
+    <a href="/wynneceles/ai-boot-animations/releases/tag/v1.2.6">v1.2.6</a>
+    <a href="/wynneceles/ai-boot-animations/releases/tag/gpt-v1.2.4">gpt-v1.2.4</a>
+    <a href="/wynneceles/ai-boot-animations/releases/tag/gpt-v1.2.5">gpt-v1.2.5</a>
+    <a href="/wynneceles/ai-boot-animations/releases/tag/gemini-v1.0.2">gemini-v1.0.2</a>
+    <a href="/wynneceles/ai-boot-animations/releases/tag/gemini-v1.1.0">gemini-v1.1.0</a>
+  `;
+
+  const parsedTags = parseReleaseTagsHtml(html, 'wynneceles/ai-boot-animations');
+  assert.ok(parsedTags.includes('gemini-v1.1.0'));
+  assert.ok(parsedTags.includes('v1.2.6'));
+  assert.ok(parsedTags.includes('gpt-v1.2.5'));
+
+  const server = http.createServer((req, res) => {
+    if (req.url === '/wynneceles/ai-boot-animations/releases') {
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+      res.end(html);
+      return;
+    }
+    if (req.url === '/wynneceles/ai-boot-animations/releases/expanded_assets/gemini-v1.1.0') {
+      res.writeHead(200, { 'Content-Type': 'text/html' });
+      res.end(
+        '<a href="/wynneceles/ai-boot-animations/releases/download/gemini-v1.1.0/AntigravityBootAnimation.zip">mac</a>'
+      );
+      return;
+    }
+    if (req.url === '/wynneceles/ai-boot-animations/releases/expanded_assets/v1.2.6') {
+      res.writeHead(200, { 'Content-Type': 'text/html' });
+      res.end(
+        '<a href="/wynneceles/ai-boot-animations/releases/download/v1.2.6/ClaudeBootAnimation.zip">mac</a>'
+      );
+      return;
+    }
+    if (req.url === '/wynneceles/ai-boot-animations/releases/expanded_assets/gpt-v1.2.5') {
+      res.writeHead(200, { 'Content-Type': 'text/html' });
+      res.end(
+        '<a href="/wynneceles/ai-boot-animations/releases/download/gpt-v1.2.5/GPTBootAnimation.zip">mac</a>'
+      );
+      return;
+    }
+    res.writeHead(404);
+    res.end();
+  });
+
+  const port = await listen(server);
+  t.after(() => closeServer(server));
+  const base = `http://127.0.0.1:${port}`;
+
+  const gemini = await getLatestReleaseByPrefix('wynneceles/ai-boot-animations', 'gemini-v', {
+    env: {},
+    apiBaseUrl: base,
+    webBaseUrl: base
+  });
+  const claude = await getLatestReleaseByPrefix('wynneceles/ai-boot-animations', 'v', {
+    env: {},
+    apiBaseUrl: base,
+    webBaseUrl: base
+  });
+  const gpt = await getLatestReleaseByPrefix('wynneceles/ai-boot-animations', 'gpt-v', {
+    env: {},
+    apiBaseUrl: base,
+    webBaseUrl: base
+  });
+
+  assert.equal(gemini.tag, 'gemini-v1.1.0');
+  assert.equal(gemini.assets[0].name, 'AntigravityBootAnimation.zip');
+  assert.equal(claude.tag, 'v1.2.6');
+  assert.equal(claude.assets[0].name, 'ClaudeBootAnimation.zip');
+  assert.equal(gpt.tag, 'gpt-v1.2.5');
+  assert.equal(gpt.assets[0].name, 'GPTBootAnimation.zip');
+});
+
+test('normalizeMirrorUrl, applyGithubMirror and persistent mirror config work across platforms', t => {
+  assert.equal(normalizeMirrorUrl(''), '');
+  assert.equal(normalizeMirrorUrl('direct'), '');
+  assert.equal(normalizeMirrorUrl('ghfast'), 'https://ghfast.top');
+  assert.equal(normalizeMirrorUrl('https://mirror.example/'), 'https://mirror.example');
+  assert.throws(() => normalizeMirrorUrl('ftp://mirror.example'), /http/);
+  assert.throws(() => normalizeMirrorUrl('not a url'), /镜像地址/);
+
+  assert.equal(
+    applyGithubMirror('https://github.com/Wlaeg/antigravity-pet/releases/download/v4.7.0/a.zip', 'ghfast'),
+    'https://ghfast.top/https://github.com/Wlaeg/antigravity-pet/releases/download/v4.7.0/a.zip'
+  );
+  assert.equal(
+    applyGithubMirror('https://raw.githubusercontent.com/PeonPing/og-packs/main/peasant/openpeon.json', 'https://gh-proxy.com/'),
+    'https://gh-proxy.com/https://raw.githubusercontent.com/PeonPing/og-packs/main/peasant/openpeon.json'
+  );
+  assert.equal(
+    applyGithubMirror('https://api.github.com/repos/owner/repo', 'ghfast'),
+    'https://api.github.com/repos/owner/repo'
+  );
+
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'agy-aio-mirror-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const env = { HOME: root, USERPROFILE: root };
+
+  saveMirrorConfig('https://ghfast.top/', { env });
+  const loaded = loadMirrorConfig({ env });
+  assert.equal(loaded.mirror, 'https://ghfast.top');
+  assert.equal(loaded.presetId, 'ghfast');
+
+  const overridden = loadMirrorConfig({ env: { ...env, AGY_AIO_GITHUB_MIRROR: 'gh-proxy' } });
+  assert.equal(overridden.mirror, 'https://gh-proxy.com');
+  assert.equal(overridden.presetId, 'gh-proxy');
 });

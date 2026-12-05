@@ -120,3 +120,99 @@ test('unknown flag exits 1', t => {
   assert.equal(result.status, 1);
   assert.match(outputOf(result), /未知选项/);
 });
+
+test('boot themes --json lists all 3 themes', t => {
+  const sandbox = makeSandbox(t);
+  const result = runCli(['boot', 'themes', '--json'], sandbox.env);
+
+  assert.equal(result.status, 0, outputOf(result));
+  const payload = JSON.parse(result.stdout);
+  assert.deepEqual(
+    payload.themes.map(item => item.id),
+    ['gemini', 'claude', 'gpt']
+  );
+});
+
+test('boot status --json and install --dry-run --only boot succeed', t => {
+  const sandbox = makeSandbox(t);
+
+  const bootInstallDir = path.join(sandbox.root, 'boot-install');
+  const statusRes = runCli(['boot', 'status', '--json', '--install-dir', bootInstallDir], sandbox.env);
+  assert.equal(statusRes.status, 0, outputOf(statusRes));
+  const status = JSON.parse(statusRes.stdout);
+  assert.equal(status.installed, false);
+  assert.equal(status.themes.length, 3);
+
+  const dryInstall = runCli(
+    ['install', '--dry-run', '--yes', '--only', 'boot', '--boot-theme', 'claude', '--app-dir', sandbox.emptyAppDir],
+    sandbox.env
+  );
+  assert.equal(dryInstall.status, 0, outputOf(dryInstall));
+  assert.match(dryInstall.stdout, /claude/);
+});
+
+test('pet and voice subcommands and --only pet,voice dry-run succeed', t => {
+  const sandbox = makeSandbox(t);
+
+  const petStatusRes = runCli(['pet', 'status', '--json'], sandbox.env);
+  assert.equal(petStatusRes.status, 0, outputOf(petStatusRes));
+  const petStatus = JSON.parse(petStatusRes.stdout);
+  assert.equal(petStatus.installed, false);
+
+  const voicePacksRes = runCli(['voice', 'packs', '--json'], sandbox.env);
+  assert.equal(voicePacksRes.status, 0, outputOf(voicePacksRes));
+  const voicePacks = JSON.parse(voicePacksRes.stdout);
+  assert.ok(Array.isArray(voicePacks.packs) && voicePacks.packs.length === 4);
+
+  const voiceStatusRes = runCli(['voice', 'status', '--json'], sandbox.env);
+  assert.equal(voiceStatusRes.status, 0, outputOf(voiceStatusRes));
+  const voiceStatus = JSON.parse(voiceStatusRes.stdout);
+  assert.equal(voiceStatus.installed, false);
+  assert.equal(voiceStatus.config.mode, 'tts');
+
+  const dryInstall = runCli(
+    ['install', '--dry-run', '--yes', '--only', 'pet,voice', '--voice-mode', 'pack', '--voice-pack', 'peasant', '--app-dir', sandbox.emptyAppDir],
+    sandbox.env
+  );
+  assert.equal(dryInstall.status, 0, outputOf(dryInstall));
+  assert.match(dryInstall.stdout, /antigravity-pet|AI 桌宠/);
+  assert.match(dryInstall.stdout, /agy-voice-notify|完工语音/);
+});
+
+test('panel status --json, --only panel dry-run, and LF endings in .sh installers', t => {
+  const sandbox = makeSandbox(t);
+
+  const panelStatusRes = runCli(['panel', 'status', '--json'], sandbox.env);
+  assert.equal(panelStatusRes.status, 0, outputOf(panelStatusRes));
+  const panelStatus = JSON.parse(panelStatusRes.stdout);
+  assert.equal(panelStatus.installed, false);
+  assert.equal(panelStatus.supported, true);
+
+  const dryInstall = runCli(
+    ['install', '--dry-run', '--yes', '--only', 'panel', '--app-dir', sandbox.emptyAppDir],
+    sandbox.env
+  );
+  assert.equal(dryInstall.status, 0, outputOf(dryInstall));
+  assert.match(dryInstall.stdout, /agy-aio|侧栏/);
+
+  for (const name of ['install.sh', 'ui.sh', 'uninstall.sh']) {
+    const raw = fs.readFileSync(path.join(REPO_ROOT, name), 'utf8');
+    assert.equal(raw.includes('\r\n'), false, `${name} must use LF line endings`);
+  }
+});
+
+test('fast and powertools status --json and --only install dry-run succeed', t => {
+  const sandbox = makeSandbox(t);
+
+  const fastRes = runCli(['fast', 'status', '--json'], sandbox.env);
+  assert.equal(fastRes.status, 0, outputOf(fastRes));
+  const fastStatus = JSON.parse(fastRes.stdout);
+  assert.equal(fastStatus.installed, false);
+  assert.equal(fastStatus.supported, true);
+
+  const ptRes = runCli(['powertools', 'status', '--json'], sandbox.env);
+  assert.equal(ptRes.status, 0, outputOf(ptRes));
+  const ptStatus = JSON.parse(ptRes.stdout);
+  assert.equal(ptStatus.installed, false);
+  assert.equal(ptStatus.supported, true);
+});

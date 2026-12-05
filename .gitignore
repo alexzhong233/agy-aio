@@ -25,3 +25,4 @@ modules/localization/app.asar
 .cache/
 coverage/
 *.tmp
+.openidea/

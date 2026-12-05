@@ -1,25 +1,17 @@
-// Isolated tests for lib/modules/capsule.mjs. A temp pluginsDir and a temp
-// realUserHome are always supplied, and setupCdp stays false so neither the
-// real /Applications nor the real ~/.gemini is ever touched.
+// Isolated tests for lib/modules/capsule.mjs. Temp pluginsDir, temp realUserHome,
+// and synthetic plugin fixtures ensure no real user files or network are touched.
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import {
   getCapsuleStatus,
   installCapsule,
   uninstallCapsule,
   updateCapsuleFromUpstream
 } from '../lib/modules/capsule.mjs';
-
-const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const BUNDLED_DIR = path.join(REPO_ROOT, 'modules', 'capsule', 'agy-capsule');
-const BUNDLED_VERSION = JSON.parse(
-  fs.readFileSync(path.join(BUNDLED_DIR, 'plugin.json'), 'utf8')
-).version;
 
 const EMPTY_INSTALLATIONS = {
   desktop: [],
@@ -52,23 +44,63 @@ function makeSandbox(t) {
   };
 }
 
-test('getCapsuleStatus reports not installed and the bundled version', t => {
+function makeFixtureSource(baseDir, version = '1.5.2') {
+  const srcDir = path.join(baseDir, `capsule-src-${version}`);
+  fs.mkdirSync(path.join(srcDir, 'sidecars', 'agy_capsule'), { recursive: true });
+  fs.writeFileSync(
+    path.join(srcDir, 'plugin.json'),
+    JSON.stringify({ name: 'agy-capsule', version }, null, 2),
+    'utf8'
+  );
+  fs.writeFileSync(
+    path.join(srcDir, 'sidecars', 'agy_capsule', 'server.mjs'),
+    '// mock sidecar server\n',
+    'utf8'
+  );
+  return srcDir;
+}
+
+function seedCapsuleCache(dataDir, tag = 'v1.5.2', version = '1.5.2') {
+  const cachedDir = path.join(dataDir, 'cache', 'capsule', tag, 'extracted', 'agy-capsule');
+  fs.mkdirSync(path.join(cachedDir, 'sidecars', 'agy_capsule'), { recursive: true });
+  fs.writeFileSync(
+    path.join(cachedDir, 'plugin.json'),
+    JSON.stringify({ name: 'agy-capsule', version }, null, 2),
+    'utf8'
+  );
+  fs.writeFileSync(
+    path.join(cachedDir, 'sidecars', 'agy_capsule', 'server.mjs'),
+    `// cached ${version}\n`,
+    'utf8'
+  );
+  return cachedDir;
+}
+
+test('getCapsuleStatus reports not installed and cachedVersion when available', t => {
   const box = makeSandbox(t);
 
-  const status = getCapsuleStatus({
+  const empty = getCapsuleStatus({
     pluginsDir: box.pluginsDir,
     platformInfo: box.platformInfo,
     installations: EMPTY_INSTALLATIONS
   });
+  assert.equal(empty.installed, false);
+  assert.equal(empty.cachedVersion, null);
+  assert.equal(empty.installedVersion, null);
+  assert.equal(empty.pluginDir, path.join(box.pluginsDir, 'agy-capsule'));
+  assert.equal(empty.settingsExists, false);
 
-  assert.equal(status.installed, false);
-  assert.equal(status.bundledVersion, BUNDLED_VERSION);
-  assert.equal(status.installedVersion, null);
-  assert.equal(status.pluginDir, path.join(box.pluginsDir, 'agy-capsule'));
-  assert.equal(status.settingsExists, false);
+  seedCapsuleCache(box.platformInfo.dataDir, 'v1.5.2', '1.5.2');
+  const withCache = getCapsuleStatus({
+    pluginsDir: box.pluginsDir,
+    platformInfo: box.platformInfo,
+    installations: EMPTY_INSTALLATIONS
+  });
+  assert.equal(withCache.cachedVersion, '1.5.2');
+  assert.equal(withCache.cachedTag, 'v1.5.2');
 });
 
-test('installCapsule with dryRun writes nothing', t => {
+test('installCapsule with dryRun writes nothing even without local cache', t => {
   const box = makeSandbox(t);
   const pluginDir = path.join(box.pluginsDir, 'agy-capsule');
 
@@ -86,11 +118,13 @@ test('installCapsule with dryRun writes nothing', t => {
   assert.equal(fs.existsSync(box.pluginsDir), false);
 });
 
-test('installCapsule copies the plugin and clears the update marker', t => {
+test('installCapsule copies the plugin from sourceDir and clears the update marker', t => {
   const box = makeSandbox(t);
   const pluginDir = path.join(box.pluginsDir, 'agy-capsule');
+  const srcDir = makeFixtureSource(box.root, '1.5.2');
 
   const result = installCapsule({
+    sourceDir: srcDir,
     pluginsDir: box.pluginsDir,
     setupCdp: false,
     platformInfo: box.platformInfo,
@@ -101,9 +135,8 @@ test('installCapsule copies the plugin and clears the update marker', t => {
   assert.ok(fs.existsSync(path.join(pluginDir, 'plugin.json')));
   assert.deepEqual(
     JSON.parse(fs.readFileSync(path.join(pluginDir, 'plugin.json'), 'utf8')),
-    JSON.parse(fs.readFileSync(path.join(BUNDLED_DIR, 'plugin.json'), 'utf8'))
+    JSON.parse(fs.readFileSync(path.join(srcDir, 'plugin.json'), 'utf8'))
   );
-  assert.ok(fs.existsSync(path.join(pluginDir, 'sidecars')));
   assert.ok(fs.existsSync(path.join(pluginDir, 'sidecars', 'agy_capsule', 'server.mjs')));
   assert.equal(fs.existsSync(path.join(pluginDir, '.update-in-progress')), false);
 
@@ -113,12 +146,12 @@ test('installCapsule copies the plugin and clears the update marker', t => {
     installations: EMPTY_INSTALLATIONS
   });
   assert.equal(status.installed, true);
-  assert.equal(status.installedVersion, BUNDLED_VERSION);
-  assert.equal(status.bundledVersion, BUNDLED_VERSION);
+  assert.equal(status.installedVersion, '1.5.2');
 });
 
 test('installCapsule and uninstallCapsule refuse a symlinked plugin dir', t => {
   const box = makeSandbox(t);
+  const srcDir = makeFixtureSource(box.root, '1.5.2');
   fs.mkdirSync(box.pluginsDir, { recursive: true });
   const target = path.join(box.root, 'real-target');
   fs.mkdirSync(target, { recursive: true });
@@ -127,6 +160,7 @@ test('installCapsule and uninstallCapsule refuse a symlinked plugin dir', t => {
   assert.throws(
     () =>
       installCapsule({
+        sourceDir: srcDir,
         pluginsDir: box.pluginsDir,
         setupCdp: false,
         platformInfo: box.platformInfo,
@@ -149,8 +183,10 @@ test('installCapsule and uninstallCapsule refuse a symlinked plugin dir', t => {
 test('uninstallCapsule removes the plugin but preserves user settings', t => {
   const box = makeSandbox(t);
   const pluginDir = path.join(box.pluginsDir, 'agy-capsule');
+  const srcDir = makeFixtureSource(box.root, '1.5.2');
 
   installCapsule({
+    sourceDir: srcDir,
     pluginsDir: box.pluginsDir,
     setupCdp: false,
     platformInfo: box.platformInfo,
@@ -172,19 +208,12 @@ test('uninstallCapsule removes the plugin but preserves user settings', t => {
   assert.equal(result.settingsPreserved, true);
   assert.equal(fs.existsSync(pluginDir), false);
   assert.equal(fs.readFileSync(box.settingsPath, 'utf8'), settings);
-
-  const status = getCapsuleStatus({
-    pluginsDir: box.pluginsDir,
-    platformInfo: box.platformInfo,
-    installations: EMPTY_INSTALLATIONS
-  });
-  assert.equal(status.installed, false);
-  assert.equal(status.settingsExists, true);
 });
 
 test('installCapsule preserves a newer installed version unless allowDowngrade is true', t => {
   const box = makeSandbox(t);
   const pluginDir = path.join(box.pluginsDir, 'agy-capsule');
+  const srcDir = makeFixtureSource(box.root, '1.5.2');
   fs.mkdirSync(pluginDir, { recursive: true });
   fs.writeFileSync(
     path.join(pluginDir, 'plugin.json'),
@@ -193,6 +222,7 @@ test('installCapsule preserves a newer installed version unless allowDowngrade i
   );
 
   const dry = installCapsule({
+    sourceDir: srcDir,
     pluginsDir: box.pluginsDir,
     setupCdp: false,
     dryRun: true,
@@ -202,9 +232,10 @@ test('installCapsule preserves a newer installed version unless allowDowngrade i
   assert.equal(dry.dryRun, true);
   assert.equal(dry.preservedNewer, true);
   assert.equal(dry.keptVersion, '9.9.9');
-  assert.equal(dry.sourceVersion, BUNDLED_VERSION);
+  assert.equal(dry.sourceVersion, '1.5.2');
 
   const kept = installCapsule({
+    sourceDir: srcDir,
     pluginsDir: box.pluginsDir,
     setupCdp: false,
     platformInfo: box.platformInfo,
@@ -216,6 +247,7 @@ test('installCapsule preserves a newer installed version unless allowDowngrade i
   assert.equal(JSON.parse(fs.readFileSync(path.join(pluginDir, 'plugin.json'), 'utf8')).version, '9.9.9');
 
   const downgraded = installCapsule({
+    sourceDir: srcDir,
     pluginsDir: box.pluginsDir,
     setupCdp: false,
     allowDowngrade: true,
@@ -224,10 +256,7 @@ test('installCapsule preserves a newer installed version unless allowDowngrade i
   });
   assert.equal(downgraded.installed, true);
   assert.equal(downgraded.preservedNewer, undefined);
-  assert.equal(
-    JSON.parse(fs.readFileSync(path.join(pluginDir, 'plugin.json'), 'utf8')).version,
-    BUNDLED_VERSION
-  );
+  assert.equal(JSON.parse(fs.readFileSync(path.join(pluginDir, 'plugin.json'), 'utf8')).version, '1.5.2');
 });
 
 test('updateCapsuleFromUpstream skips download when already at or above release tag', async t => {
@@ -257,4 +286,30 @@ test('updateCapsuleFromUpstream skips download when already at or above release 
   assert.equal(result.alreadyLatest, true);
   assert.equal(result.installed, true);
   assert.equal(result.currentVersion, '1.5.2');
+});
+
+test('updateCapsuleFromUpstream falls back to latest local cache when offline', async t => {
+  const box = makeSandbox(t);
+  seedCapsuleCache(box.platformInfo.dataDir, 'v1.5.0', '1.5.0');
+  seedCapsuleCache(box.platformInfo.dataDir, 'v1.5.3', '1.5.3');
+
+  const result = await updateCapsuleFromUpstream({
+    pluginsDir: box.pluginsDir,
+    setupCdp: false,
+    platformInfo: box.platformInfo,
+    installations: EMPTY_INSTALLATIONS,
+    releaseFetcher: async () => {
+      throw new Error('network offline');
+    }
+  });
+
+  assert.equal(result.updated, true);
+  assert.equal(result.offline, true);
+  assert.equal(result.cached, true);
+  assert.equal(result.method, 'cache');
+  assert.equal(result.version, '1.5.3');
+  assert.equal(
+    JSON.parse(fs.readFileSync(path.join(box.pluginsDir, 'agy-capsule', 'plugin.json'), 'utf8')).version,
+    '1.5.3'
+  );
 });

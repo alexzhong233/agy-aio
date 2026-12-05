@@ -10,12 +10,12 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import crypto from 'node:crypto';
 import fs from 'node:fs';
 import http from 'node:http';
 import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
+import vm from 'node:vm';
 
 import { startUiServer, collectSyncDirs } from '../lib/ui-server/server.mjs';
 
@@ -24,8 +24,7 @@ const ENV_KEYS = [
   'USERPROFILE',
   'LOCALAPPDATA',
   'AGY_CAPSULE_PLUGINS_DIR',
-  'AGY_AIO_APPLICATIONS_DIR',
-  'AGY_AIO_UPDATER_CACHE_DIR'
+  'AGY_AIO_APPLICATIONS_DIR'
 ];
 
 function makeSandbox() {
@@ -34,10 +33,7 @@ function makeSandbox() {
   const plugins = path.join(root, 'plugins');
   const localAppData = path.join(root, 'localappdata');
   const appsDir = path.join(root, 'Applications');
-  const updaterCacheDir = path.join(root, 'updater-cache');
-  for (const dir of [home, plugins, localAppData, appsDir, updaterCacheDir]) {
-    fs.mkdirSync(dir, { recursive: true });
-  }
+  for (const dir of [home, plugins, localAppData, appsDir]) fs.mkdirSync(dir, { recursive: true });
 
   const env = {
     ...process.env,
@@ -45,8 +41,7 @@ function makeSandbox() {
     USERPROFILE: home,
     LOCALAPPDATA: localAppData,
     AGY_CAPSULE_PLUGINS_DIR: plugins,
-    AGY_AIO_APPLICATIONS_DIR: appsDir,
-    AGY_AIO_UPDATER_CACHE_DIR: updaterCacheDir
+    AGY_AIO_APPLICATIONS_DIR: appsDir
   };
   // getPlatformInfo() only treats a process as sudo when the *passed* env says so.
   delete env.SUDO_USER;
@@ -74,7 +69,6 @@ function makeSandbox() {
     home,
     plugins,
     appsDir,
-    updaterCacheDir,
     env,
     configPath,
     restore() {
@@ -301,10 +295,39 @@ test('UI server: CSRF/origin/host checks, isolated config save and dry-run insta
     assert.ok(res.text.includes('data-theme-choice="light"'), 'light theme choice');
     assert.ok(res.text.includes('data-theme-choice="dark"'), 'dark theme choice');
     assert.ok(res.text.includes('id="cdpMode"'), 'cdpMode selector');
+    assert.ok(res.text.includes('data-cdp-mode="native"'), 'cdpMode option card');
+    assert.ok(res.text.includes('data-l10n-mode="auto"'), 'l10nMode option card');
+    assert.ok(res.text.includes('data-proxy-type="socks5"'), 'proxyType option card');
     assert.ok(res.text.includes('<details class="adv">'), 'advanced proxy panel is collapsed by default');
-    assert.ok(res.text.includes('id="clientUpdateBanner"'), 'client update banner');
-    assert.ok(res.text.includes('id="btnBannerUpgrade"'), 'banner upgrade button');
-    assert.ok(res.text.includes('id="btnUpgradeClient"'), 'client upgrade button');
+    assert.ok(res.text.includes('id="bootCard"'), 'boot animation card');
+    assert.ok(res.text.includes('id="bootQuickActions"'), 'boot switcher actions wrapper');
+    assert.ok(res.text.includes('data-boot-theme="gemini"'), 'gemini boot theme option');
+    assert.ok(res.text.includes('data-boot-theme="claude"'), 'claude boot theme option');
+    assert.ok(res.text.includes('data-boot-theme="gpt"'), 'gpt boot theme option');
+    assert.ok(res.text.includes('id="petCard"'), 'desktop pet card');
+    assert.ok(res.text.includes('id="voiceCard"'), 'voice notify card');
+    assert.ok(res.text.includes('id="bootCustomizeWrap"'), 'boot customization inside boot card');
+    assert.ok(res.text.includes('id="bootResidualAlpha"'), 'boot alpha slider');
+    assert.ok(res.text.includes('id="bootCustomLoop"'), 'boot custom loop input');
+    assert.ok(res.text.includes('data-voice-mode="tts"'), 'voice tts option card');
+    assert.ok(res.text.includes('data-voice-pack="clean_chimes"'), 'voice clean_chimes pack card');
+    assert.ok(res.text.includes('id="mirrorSelect"'), 'github mirror selector');
+    assert.ok(res.text.includes('src="/preload.js"'), 'sidecar preload script hook');
+    assert.ok(res.text.includes('id="fastCard"'), 'agy-fast card');
+    assert.ok(res.text.includes('id="powertoolsCard"'), 'agy-powertools card');
+    assert.ok(res.text.includes('class="moduleCheck" value="fast"'), 'fast module checkbox');
+    assert.ok(res.text.includes('class="moduleCheck" value="powertools"'), 'powertools module checkbox');
+    assert.ok(res.text.includes('class="moduleCheck" value="panel"'), 'panel plugin module checkbox');
+    assert.ok(res.text.includes('id="btnPanelPluginInstall"'), 'panel plugin quick install button');
+
+    const scripts = [...res.text.matchAll(/<script>([\s\S]*?)<\/script>/g)];
+    assert.ok(scripts.length >= 2, 'inline scripts must be present');
+    for (const [index, [, scriptBody]] of scripts.entries()) {
+      assert.doesNotThrow(
+        () => new vm.Script(scriptBody, { filename: `index.html#script-${index}` }),
+        `inline script #${index} must be syntactically valid`
+      );
+    }
   });
 
   await t.test('GET /api/status returns the expected sections', async () => {
@@ -312,7 +335,7 @@ test('UI server: CSRF/origin/host checks, isolated config save and dry-run insta
 
     assert.equal(res.status, 200);
     assert.ok(res.json);
-    for (const key of ['platform', 'capsule', 'localization', 'proxy', 'clientUpdate', 'config']) {
+    for (const key of ['platform', 'capsule', 'localization', 'proxy', 'bootAnimation', 'pet', 'voice', 'fast', 'powertools', 'panelPlugin', 'mirror', 'config']) {
       assert.ok(res.json[key] && typeof res.json[key] === 'object', `status.${key}`);
     }
     assert.equal(res.json.platform.os, process.platform);
@@ -467,82 +490,187 @@ test('UI server: CSRF/origin/host checks, isolated config save and dry-run insta
     assert.equal(res.json.ok, true);
   });
 
-  await t.test('POST /api/actions/upgrade validates cdpMode and allows offline local-package dry-run', async () => {
+  await t.test('POST /api/boot/theme enforces CSRF, validates theme and supports dry-run', async () => {
+    const missingToken = await request(server.port, {
+      method: 'POST',
+      path: '/api/boot/theme',
+      body: { theme: 'claude', dryRun: true }
+    });
+    assert.equal(missingToken.status, 403);
+
     const bogus = await request(server.port, {
       method: 'POST',
-      path: '/api/actions/upgrade',
+      path: '/api/boot/theme',
       headers: { 'x-agy-aio-token': csrfToken },
-      body: { cdpMode: 'bogus', dryRun: true }
+      body: { theme: 'nonexistent', dryRun: true }
     });
-
     assert.equal(bogus.status, 400);
     assert.equal(bogus.json.ok, false);
 
-    // A closed loopback port makes fetchClientManifest fail immediately with
-    // ECONNREFUSED, so upgradeClient falls back to the staged pending package.
-    // No external network is contacted and dryRun prevents downloads/writes.
-    const closedPort = await new Promise((resolve, reject) => {
-      const probe = net.createServer();
-      probe.once('error', reject);
-      probe.listen(0, '127.0.0.1', () => {
-        const { port } = probe.address();
-        probe.close(() => resolve(port));
-      });
-    });
-
-    const ymlPath =
-      process.platform === 'darwin'
-        ? path.join(appDir, 'Contents', 'Resources', 'app-update.yml')
-        : path.join(appDir, 'resources', 'app-update.yml');
-    fs.mkdirSync(path.dirname(ymlPath), { recursive: true });
-    fs.writeFileSync(
-      ymlPath,
-      `url: http://127.0.0.1:${closedPort}/manifest/\nprovider: generic\n`,
-      'utf8'
-    );
-
-    const pendingDir = path.join(sandbox.updaterCacheDir, 'pending');
-    fs.mkdirSync(pendingDir, { recursive: true });
-    const zipBytes = Buffer.from('a tiny staged Antigravity package');
-    const digest = crypto.createHash('sha512').update(zipBytes).digest('base64');
-    fs.writeFileSync(path.join(pendingDir, 'Antigravity.zip'), zipBytes);
-    fs.writeFileSync(
-      path.join(pendingDir, 'update-info.json'),
-      `${JSON.stringify({
-        fileName: 'Antigravity.zip',
-        sha512: digest,
-        size: zipBytes.length
-      })}\n`,
-      'utf8'
-    );
-
-    const listFiles = dir => {
-      const out = [];
-      const walk = current => {
-        for (const entry of fs.readdirSync(current, { withFileTypes: true })) {
-          const target = path.join(current, entry.name);
-          if (entry.isDirectory()) walk(target);
-          else out.push(path.relative(dir, target));
-        }
-      };
-      walk(dir);
-      return out.sort();
-    };
-    const before = listFiles(appDir);
-
-    const res = await request(server.port, {
+    const dry = await request(server.port, {
       method: 'POST',
-      path: '/api/actions/upgrade',
+      path: '/api/boot/theme',
       headers: { 'x-agy-aio-token': csrfToken },
-      body: { cdpMode: 'native', noRestore: true, dryRun: true }
+      body: { theme: 'claude', dryRun: true }
     });
+    assert.equal(dry.status, 200);
+    assert.equal(dry.json.ok, true);
+    assert.equal(dry.json.result.theme, 'claude');
+  });
 
-    assert.equal(res.status, 200);
-    assert.equal(res.json.ok, true);
-    assert.equal(res.json.result.dryRun, true);
-    assert.equal(res.json.result.upgrade.dryRun, true);
-    assert.equal(res.json.result.upgrade.upgraded, false);
-    assert.equal(res.json.result.upgrade.source, 'pending-offline');
-    assert.deepEqual(listFiles(appDir), before);
+  await t.test('POST /api/voice/config and /api/voice/test validate input and support dry-run', async () => {
+    const missingToken = await request(server.port, {
+      method: 'POST',
+      path: '/api/voice/config',
+      body: { mode: 'tts' }
+    });
+    assert.equal(missingToken.status, 403);
+
+    const bogus = await request(server.port, {
+      method: 'POST',
+      path: '/api/voice/config',
+      headers: { 'x-agy-aio-token': csrfToken },
+      body: { mode: 'invalid-mode' }
+    });
+    assert.equal(bogus.status, 400);
+
+    const saved = await request(server.port, {
+      method: 'POST',
+      path: '/api/voice/config',
+      headers: { 'x-agy-aio-token': csrfToken },
+      body: { mode: 'tts', completeText: '全部搞定了', downloadPack: false }
+    });
+    assert.equal(saved.status, 200);
+    assert.equal(saved.json.ok, true);
+    assert.equal(saved.json.config.completeText, '全部搞定了');
+
+    const tested = await request(server.port, {
+      method: 'POST',
+      path: '/api/voice/test',
+      headers: { 'x-agy-aio-token': csrfToken },
+      body: { event: 'complete', dryRun: true, config: { mode: 'tts', completeText: '测试播放' } }
+    });
+    assert.equal(tested.status, 200);
+    assert.equal(tested.json.ok, true);
+    assert.equal(tested.json.result.dryRun, true);
+  });
+
+  await t.test('POST /api/mirror enforces CSRF, validates URL and persists mirror choice', async () => {
+    const missingToken = await request(server.port, {
+      method: 'POST',
+      path: '/api/mirror',
+      body: { mirror: 'https://ghfast.top' }
+    });
+    assert.equal(missingToken.status, 403);
+
+    const bogus = await request(server.port, {
+      method: 'POST',
+      path: '/api/mirror',
+      headers: { 'x-agy-aio-token': csrfToken },
+      body: { mirror: 'not-a-url' }
+    });
+    assert.equal(bogus.status, 400);
+
+    const saved = await request(server.port, {
+      method: 'POST',
+      path: '/api/mirror',
+      headers: { 'x-agy-aio-token': csrfToken },
+      body: { mirror: 'https://ghfast.top/' }
+    });
+    assert.equal(saved.status, 200);
+    assert.equal(saved.json.ok, true);
+    assert.equal(saved.json.mirror.mirror, 'https://ghfast.top');
+    assert.equal(saved.json.mirror.presetId, 'ghfast');
+  });
+
+  await t.test('POST /api/boot/config and /api/boot/custom-media validate input and support dry-run', async () => {
+    const missingToken = await request(server.port, {
+      method: 'POST',
+      path: '/api/boot/config',
+      body: { playIntro: false }
+    });
+    assert.equal(missingToken.status, 403);
+
+    const bogusAlpha = await request(server.port, {
+      method: 'POST',
+      path: '/api/boot/config',
+      headers: { 'x-agy-aio-token': csrfToken },
+      body: { residualAlpha: 9 }
+    });
+    assert.equal(bogusAlpha.status, 400);
+
+    const savedPrefs = await request(server.port, {
+      method: 'POST',
+      path: '/api/boot/config',
+      headers: { 'x-agy-aio-token': csrfToken },
+      body: { playIntro: false, residualAlpha: 0.35, dryRun: true }
+    });
+    assert.equal(savedPrefs.status, 200);
+    assert.equal(savedPrefs.json.ok, true);
+    assert.equal(savedPrefs.json.result.preferences.residualAlpha, 0.35);
+
+    const fakeMp4 = path.join(sandbox.root, 'custom-loop.mp4');
+    fs.writeFileSync(fakeMp4, 'mp4', 'utf8');
+    const customDry = await request(server.port, {
+      method: 'POST',
+      path: '/api/boot/custom-media',
+      headers: { 'x-agy-aio-token': csrfToken },
+      body: { loopPath: fakeMp4, dryRun: true }
+    });
+    assert.equal(customDry.status, 200);
+    assert.equal(customDry.json.ok, true);
+    assert.equal(customDry.json.result.theme, 'custom');
+  });
+
+  await t.test('GET /preload.js and POST /api/panel/install & /api/panel/uninstall work in sandbox', async () => {
+    const preloadRes = await request(server.port, { path: '/preload.js' });
+    assert.equal(preloadRes.status, 200);
+    assert.match(String(preloadRes.headers['content-type']), /javascript/);
+
+    const unauth = await request(server.port, {
+      method: 'POST',
+      path: '/api/panel/install',
+      body: {}
+    });
+    assert.equal(unauth.status, 403);
+
+    const installed = await request(server.port, {
+      method: 'POST',
+      path: '/api/panel/install',
+      headers: { 'x-agy-aio-token': csrfToken },
+      body: {}
+    });
+    assert.equal(installed.status, 200);
+    assert.equal(installed.json.ok, true);
+    assert.equal(installed.json.status.installed, true);
+    assert.equal(fs.existsSync(path.join(sandbox.plugins, 'agy-aio', 'plugin.json')), true);
+
+    const uninstalled = await request(server.port, {
+      method: 'POST',
+      path: '/api/panel/uninstall',
+      headers: { 'x-agy-aio-token': csrfToken },
+      body: {}
+    });
+    assert.equal(uninstalled.status, 200);
+    assert.equal(uninstalled.json.ok, true);
+    assert.equal(uninstalled.json.status.installed, false);
+    assert.equal(fs.existsSync(path.join(sandbox.plugins, 'agy-aio')), false);
+  });
+
+  await t.test('POST /api/fast/uninstall & /api/powertools/uninstall enforce CSRF and handle absent state', async () => {
+    for (const endpoint of ['/api/fast/uninstall', '/api/powertools/uninstall']) {
+      const unauth = await request(server.port, { method: 'POST', path: endpoint, body: {} });
+      assert.equal(unauth.status, 403);
+
+      const dry = await request(server.port, {
+        method: 'POST',
+        path: endpoint,
+        headers: { 'x-agy-aio-token': csrfToken },
+        body: { dryRun: true }
+      });
+      assert.equal(dry.status, 200);
+      assert.equal(dry.json.ok, true);
+      assert.equal(dry.json.result.alreadyAbsent, true);
+    }
   });
 });

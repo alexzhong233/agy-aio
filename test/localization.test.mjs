@@ -9,8 +9,6 @@ import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
-import { createRequire } from 'node:module';
-import { fileURLToPath } from 'node:url';
 
 import {
   ensureOfficialBackup,
@@ -20,25 +18,9 @@ import {
   uninstallLocalization
 } from '../lib/modules/localization.mjs';
 import { parseSha256Sums, verifySha256Sums } from '../lib/net.mjs';
-
-const require = createRequire(import.meta.url);
-const { readAsarPackageVersion } = require('../modules/localization/asar-version.js');
-const { isLocalizedAsar } = require('../modules/localization/auto-restore.js');
+import { readAsarPackageVersion, isLocalizedAsar } from '../lib/asar.mjs';
 
 const LOCALIZATION_MARKER = '// Antigravity 2.0 Chinese Localization Engine';
-const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const LOCALIZE_SCRIPT = path.join(REPO_ROOT, 'modules', 'localization', 'localize.js');
-const LOCALIZE_HEAD = fs.readFileSync(LOCALIZE_SCRIPT, 'utf8').slice(0, 4096);
-const BUNDLED_VERSION =
-  /\bCURRENT_VERSION\s*=\s*['"]([^'"]+)['"]/.exec(LOCALIZE_HEAD)?.[1]?.trim() ||
-  /\bRELEASE_VERSION\s*=\s*['"]([^'"]+)['"]/.exec(LOCALIZE_HEAD)?.[1]?.trim() ||
-  JSON.parse(
-    fs.readFileSync(path.join(REPO_ROOT, 'modules', 'localization', 'package.json'), 'utf8')
-  ).version;
-
-function escapeRegExp(value) {
-  return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
 
 /* ------------------------------------------------------------------ *
  * Fixtures
@@ -348,35 +330,30 @@ test('evaluateLocalizationCompatibility treats missing version data as unknown b
  * getLocalizationStatus (version compatibility)
  * ------------------------------------------------------------------ */
 
-test('getLocalizationStatus reports a version mismatch against bundledVersion', t => {
+test('getLocalizationStatus reports unknown when unlocalized without matching cache, and match with cache', t => {
   const ws = makeWorkspace(t);
   fs.writeFileSync(ws.asarPath, buildTestAsar('2.99.0'));
 
-  const status = getLocalizationStatus({ appDir: ws.appDir, platformInfo: ws.platformInfo });
+  const noCache = getLocalizationStatus({ appDir: ws.appDir, platformInfo: ws.platformInfo });
+  assert.equal(noCache.found, true);
+  assert.equal(noCache.clientVersion, '2.99.0');
+  assert.equal(noCache.cachedVersion, null);
+  assert.equal(noCache.hasMatchingCache, false);
+  assert.equal(noCache.versionMatch, 'unknown');
 
-  assert.equal(status.found, true);
-  assert.equal(status.clientVersion, '2.99.0');
-  assert.equal(status.bundledVersion, BUNDLED_VERSION);
-  assert.equal(status.versionMatch, 'mismatch');
-  assert.match(status.compatibilityMessage, /2\.99\.0/);
-  assert.match(status.compatibilityMessage, new RegExp(escapeRegExp(BUNDLED_VERSION)));
-  assert.match(status.compatibilityMessage, /白屏/);
+  const cacheDir = path.join(ws.platformInfo.dataDir, 'cache', 'localization', 'v2.99.0');
+  fs.mkdirSync(cacheDir, { recursive: true });
+  fs.writeFileSync(path.join(cacheDir, 'app.asar.ready'), buildTestAsar('2.99.0', LOCALIZATION_MARKER));
+
+  const withCache = getLocalizationStatus({ appDir: ws.appDir, platformInfo: ws.platformInfo });
+  assert.equal(withCache.found, true);
+  assert.equal(withCache.cachedVersion, '2.99.0');
+  assert.equal(withCache.hasMatchingCache, true);
+  assert.equal(withCache.versionMatch, 'match');
+  assert.match(withCache.compatibilityMessage, /离线缓存补丁/);
 });
 
-test('getLocalizationStatus reports a clean match when the client equals bundledVersion', t => {
-  const ws = makeWorkspace(t);
-  fs.writeFileSync(ws.asarPath, buildTestAsar(BUNDLED_VERSION));
-
-  const status = getLocalizationStatus({ appDir: ws.appDir, platformInfo: ws.platformInfo });
-
-  assert.equal(status.found, true);
-  assert.equal(status.clientVersion, BUNDLED_VERSION);
-  assert.equal(status.bundledVersion, BUNDLED_VERSION);
-  assert.equal(status.versionMatch, 'match');
-  assert.match(status.compatibilityMessage, /精确匹配/);
-});
-
-test('getLocalizationStatus reports match when client is already localized even if newer than bundledVersion', t => {
+test('getLocalizationStatus reports match when client is already localized', t => {
   const ws = makeWorkspace(t);
   fs.writeFileSync(ws.asarPath, buildTestAsar('2.99.0', LOCALIZATION_MARKER));
 
@@ -385,8 +362,6 @@ test('getLocalizationStatus reports match when client is already localized even 
   assert.equal(status.found, true);
   assert.equal(status.localized, true);
   assert.equal(status.clientVersion, '2.99.0');
-  assert.equal(status.bundledVersion, BUNDLED_VERSION);
-  assert.equal(status.bundledVersionMatch, 'mismatch');
   assert.equal(status.versionMatch, 'match');
   assert.match(status.compatibilityMessage, /已完成汉化/);
   assert.doesNotMatch(status.compatibilityMessage, /白屏/);
@@ -483,7 +458,7 @@ test('installLocalization online rejects an unreadable patch for a known client 
  * installLocalization (auto white-screen protection)
  * ------------------------------------------------------------------ */
 
-test('installLocalization auto refuses local fallback when the online patch mismatches a newer client', async t => {
+test('installLocalization auto refuses local fallback when the online patch mismatches and no matching cache exists', async t => {
   const ws = makeWorkspace(t);
   const cleanClient = buildTestAsar('2.99.0');
   const mismatchedPatch = buildTestAsar('2.34.0', LOCALIZATION_MARKER);
@@ -499,10 +474,9 @@ test('installLocalization auto refuses local fallback when the online patch mism
       releaseFetcher
     }),
     error => {
-      assert.match(error.message, /已拒绝自动回退本地重建以防白屏/);
+      assert.match(error.message, /已拒绝自动回退构建以防白屏/);
       assert.match(error.message, /2\.99\.0/);
-      assert.match(error.message, new RegExp(escapeRegExp(BUNDLED_VERSION)));
-      assert.match(error.message, /--allow-version-mismatch/);
+      assert.match(error.message, /2\.34\.0/);
       return true;
     }
   );
@@ -512,7 +486,7 @@ test('installLocalization auto refuses local fallback when the online patch mism
   assert.equal(fs.existsSync(ws.backupAsarPath), false);
 });
 
-test('installLocalization auto refuses local fallback when the release lookup fails for a newer client', async t => {
+test('installLocalization auto refuses local fallback when release lookup fails without matching cache', async t => {
   const ws = makeWorkspace(t);
   const cleanClient = buildTestAsar('2.99.0');
   fs.writeFileSync(ws.asarPath, cleanClient);
@@ -527,16 +501,41 @@ test('installLocalization auto refuses local fallback when the release lookup fa
       }
     }),
     error => {
-      assert.match(error.message, /已拒绝回退本地重建以防白屏/);
-      assert.match(error.message, /2\.99\.0/);
-      assert.match(error.message, new RegExp(escapeRegExp(BUNDLED_VERSION)));
-      assert.match(error.message, /--allow-version-mismatch/);
+      assert.match(error.message, /在线汉化下载失败/);
+      assert.match(error.message, /本地无匹配缓存/);
       return true;
     }
   );
 
   assert.deepEqual(fs.readFileSync(ws.asarPath), cleanClient, 'client asar must not be overwritten');
   assert.equal(isLocalizedAsar(ws.asarPath), false, 'no local rebuild may be applied');
+});
+
+test('installLocalization auto falls back to matching local cache when offline', async t => {
+  const ws = makeWorkspace(t);
+  const cleanClient = buildTestAsar('2.99.0');
+  const cachedPatch = buildTestAsar('2.99.0', LOCALIZATION_MARKER);
+  fs.writeFileSync(ws.asarPath, cleanClient);
+
+  const cacheDir = path.join(ws.platformInfo.dataDir, 'cache', 'localization', 'v2.99.0');
+  fs.mkdirSync(cacheDir, { recursive: true });
+  fs.writeFileSync(path.join(cacheDir, 'app.asar.ready'), cachedPatch);
+
+  const result = await installLocalization({
+    appDir: ws.appDir,
+    mode: 'auto',
+    platformInfo: ws.platformInfo,
+    releaseFetcher: async () => {
+      throw new Error('network unavailable');
+    }
+  });
+
+  assert.equal(result.installed, true);
+  assert.equal(result.method, 'cache');
+  assert.equal(result.offline, true);
+  assert.equal(result.patchVersion, '2.99.0');
+  assert.equal(isLocalizedAsar(ws.asarPath), true);
+  assert.deepEqual(fs.readFileSync(ws.backupAsarPath), cleanClient);
 });
 
 /* ------------------------------------------------------------------ *

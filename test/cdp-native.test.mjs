@@ -50,6 +50,14 @@ function makeWorkspace(t) {
   fs.writeFileSync(launcherBinPath, LAUNCHER_CONTENT, { mode: 0o755 });
   fs.chmodSync(launcherBinPath, 0o755);
 
+  const capsuleSourceDir = path.join(root, 'capsule-src');
+  fs.mkdirSync(path.join(capsuleSourceDir, 'sidecars', 'agy_capsule'), { recursive: true });
+  fs.writeFileSync(
+    path.join(capsuleSourceDir, 'plugin.json'),
+    JSON.stringify({ name: 'agy-capsule', version: '1.5.2' }),
+    'utf8'
+  );
+
   return {
     root,
     home,
@@ -58,6 +66,7 @@ function makeWorkspace(t) {
     appBundlePath,
     exePath,
     launcherBinPath,
+    capsuleSourceDir,
     installations: { exePath, appBundlePath },
     platformInfo: {
       os: 'darwin',
@@ -407,6 +416,7 @@ test('installCapsule and uninstallCapsule drive the native CDP launcher', t => {
   fs.chmodSync(cacheBin, 0o755);
 
   const installed = installCapsule({
+    sourceDir: ws.capsuleSourceDir,
     pluginsDir,
     cdpMode: 'native',
     platformInfo: ws.platformInfo,

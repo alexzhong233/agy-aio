@@ -1,16 +1,22 @@
-# agy-aio — Antigravity 三合一跨平台增强套件
+# agy-aio — Antigravity 跨平台一站式增强套件
 
-**一个 CLI，三层增强，全部可逆。** 为 Antigravity 桌面端（Desktop / IDE）与命令行端（`agy`）提供上下文监控、界面汉化和免 TUN 透明代理。
+**一个 CLI / 一套 Web 与侧栏控制面板，核心三合一 + 可选桌面与插件扩展，全部可逆。** 为 Antigravity 桌面端（Desktop / IDE）与命令行端（`agy`）提供上下文监控、界面汉化、免 TUN 透明代理，以及按需启用的开机动画壁纸、AI 桌宠、完工语音提醒、GitHub 镜像加速和原生 Antigravity 侧栏控制面板插件。
 
 > 本项目是非官方社区项目，与 Google 无隶属关系。所有对 Antigravity 安装目录的修改都会先备份，并支持一键还原。
 
-## 三合一能力
+## 核心与可选能力
 
-| 组件 | 你能得到什么 | 实现方式 |
-| --- | --- | --- |
-| **agy-capsule** | 在输入框底栏显示上下文占用、多模型配额、缓存状态和生成速度；侧栏提供用量统计、模型设置与插件设置 | 作为 Antigravity 插件安装到 `~/.gemini/config/plugins/agy-capsule`，通过 CDP 连接渲染进程并注入 sidecar |
-| **Antigravity-Chinese-Localization** | 菜单、设置、关于等原生字符串，以及异步加载的界面文案的深度汉化 | 原子替换 `app.asar` 完成静态汉化；渲染进程内用 `MutationObserver` + 词典完成动态汉化 |
-| **免 TUN 透明代理** | 让 Antigravity 的 Agent、语言服务器和 `agy` CLI 流量走本地 SOCKS5 / HTTP 代理，不接管系统全局流量 | macOS 使用 `.dylib` + Mach-O launcher；Windows 使用 `version.dll` / `dbghelp.dll`；Linux 使用 `.so` + `LD_PRELOAD` |
+| 组件 | 定位 | 你能得到什么 | 实现方式 |
+| --- | --- | --- | --- |
+| **agy-capsule** | 核心默认 | 在输入框底栏显示上下文占用、多模型配额、缓存状态和生成速度；侧栏提供用量统计与设置 | 安装到 `~/.gemini/config/plugins/agy-capsule`，通过 CDP 连接渲染进程并注入 sidecar |
+| **Antigravity-Chinese-Localization** | 核心默认 | 菜单、设置、关于等原生字符串，以及异步加载界面文案的深度汉化 | 原子替换 `app.asar` 静态汉化 + `MutationObserver` 与词典动态汉化 |
+| **免 TUN 透明代理** | 核心默认 | 让 Antigravity 的 Agent、语言服务器和 `agy` CLI 流量走本地 SOCKS5 / HTTP 代理，不接管系统全局流量 | macOS 使用 `.dylib` + Mach-O launcher；Windows 使用 `version.dll` / `dbghelp.dll`；Linux 使用 `.so` + `LD_PRELOAD` |
+| **开机动画与自定义壁纸（`boot`）** | 可选扩展 | 启动 Antigravity 时播放 Gemini / Claude / GPT 开场动画与常驻循环背景，支持透明度/音量调节与自定义本地 `.mp4` | 从上游按需缓存并在应用外部叠加播放层，不修改 Antigravity 本体 |
+| **AI 桌宠（`pet`）** | 可选扩展 | 原生像素桌面宠物（8 款角色），实时同步思考 / 工具 / 完工气泡并支持气泡内审批操作 | 下载并安装 `antigravity-pet` 插件到 `~/.gemini/config/plugins/antigravity-pet` |
+| **完工语音提醒（`voice`）** | 可选扩展 | Agent 任务完工或报错时通过离线中文 TTS、OpenPeon 经典语音包或自定义音频播报提醒 | 写入自包含 `Stop` Hook 插件到 `~/.gemini/config/plugins/agy-voice-notify` |
+| **MCP 加速插件（`fast`）** | 可选扩展 | 开局 `<50ms` 注入工作区快照，合并批量搜索、多语言符号大纲与行切片读取、并行校验，防输出溢写 | 从 `INK-Q/agy-fast` 安装到 `~/.gemini/config/plugins/agy-fast` |
+| **原生界面增强（`powertools`）** | 可选扩展 | 紧凑排版、阶段汇报、上下文/缓存监控、会话分支与本地用量面板（含并行检索引导开关） | 从 `WhiteBr1ck/agy-powertools` 安装到 `~/.gemini/config/plugins/agy-powertools` |
+| **侧栏控制面板插件（`panel`）** | 可选扩展 | 把 `agy-aio` Web 控制面板封装为 Antigravity 2.0 原生 UI Sidecar 插件与 Skill，直接在 IDE 侧栏使用 | 自包含部署到 `~/.gemini/config/plugins/agy-aio`，非侵入设置实时生效、停机补丁自动脱离后台执行 |
 
 ### 1. agy-capsule（上下文 / 配额 / 缓存 / 生成速度胶囊）
 
@@ -46,6 +52,13 @@
 | 胶囊与 CDP 入口 | 原生注入（`--cdp-mode native`）或 `Antigravity-CDP.app` | 带调试参数的快捷方式 | 用户级 `.desktop` 覆盖 |
 | 汉化 | 支持（Desktop） | 支持（Desktop） | 支持（Desktop） |
 | 免 TUN 代理 | `.dylib` + Mach-O launcher | DLL 搜索顺序隔离 | `.so` + `LD_PRELOAD` |
+| 侧栏控制面板插件（`panel`） | 支持 | 支持 | 支持 |
+| 开机动画与自定义壁纸（`boot`） | 支持（macOS 13+） | 支持（Windows 10/11） | 不支持 |
+| AI 桌宠（`pet`） | 支持 | 支持 | 暂不支持 |
+| 完工语音提醒（`voice`） | 支持 | 支持 | 支持 |
+| MCP 加速插件（`fast`） | 支持（Node >= 20） | 支持（Node >= 20） | 支持（Node >= 20） |
+| 原生界面增强（`powertools`） | 支持（Node >= 22.13） | 支持（Node >= 22.13） | 支持（Node >= 22.13） |
+| GitHub 镜像加速（`--mirror`） | 支持 | 支持 | 支持 |
 | 安装写入权限 | `/Applications` 受 TCC 保护 | `Program Files` 需管理员 | 默认用户级；`/opt` 等目录可能需要 `sudo` |
 | 主要限制 | 代码签名逐页校验，改写后必须重签 | Desktop/IDE 与 CLI 的 DLL 不可混装 | setuid、Snap、Flatpak 会忽略预加载 |
 
@@ -53,7 +66,9 @@
 
 ## 前置要求
 
-- **Node.js >= 18.18.0**。入口脚本会自动在 `PATH`、Homebrew、nvm、fnm、asdf、Volta 中查找可用版本。
+- **Node.js >= 18.18.0**。
+  - macOS / Linux：`./install.sh`、`./ui.sh`、`./uninstall.sh` 会自动在 `PATH`、Homebrew / Linuxbrew、`/usr/bin`、Snap、nvm、fnm、mise、asdf、Volta 中查找可用版本；未找到时提示对应系统包管理器命令。
+  - Windows：`install.bat`、`ui.bat`、`uninstall.bat` 会自动在 `PATH`、`%ProgramFiles%`、`%ProgramFiles(x86)%`、`%LOCALAPPDATA%\Programs\nodejs`、Volta、nvm-windows、Scoop 中查找可用版本。
 - **macOS**：需要 Xcode Command Line Tools，用于本地编译 `.dylib`：
   ```sh
   xcode-select --install
@@ -127,6 +142,12 @@ sudo ./install.sh
 | `capsule` | agy-capsule 插件与 CDP 启动入口 |
 | `localization` | `app.asar` 静态汉化 + DOM 动态汉化 |
 | `proxy` | 免 TUN 透明代理 |
+| `boot` | 开机动画插画（`gemini` / `claude` / `gpt`）与自定义壁纸 |
+| `pet` | AI 桌宠（`antigravity-pet`） |
+| `voice` | 完工语音提醒（`agy-voice-notify`） |
+| `fast` | MCP 工具与上下文加速插件（`agy-fast`） |
+| `powertools` | 原生界面增强、紧凑排版、会话分支与用量面板（`agy-powertools`） |
+| `panel` | Antigravity 侧栏控制面板插件（`agy-aio` UI Sidecar + Skill） |
 
 ```sh
 ./install.sh --only capsule
@@ -166,9 +187,9 @@ agy-aio restore --cdp-mode native
 
 原生注入会修改应用可执行文件：首次写入前会备份为 `.orig`，完成后自动执行 ad-hoc 重签。切换回 `wrapper`、选择 `none` 或执行 `agy-aio uninstall --undo-cdp` 时，会从备份还原原版可执行文件。Web 控制面板中的「CDP 启动模式」下拉框等同于该参数。
 
-### 可视化配置面板（`agy-aio ui` / `./ui.sh` / `ui.bat`）
+### 可视化配置面板与侧栏插件（`agy-aio ui` / `agy-aio panel` / `./ui.sh` / `ui.bat`）
 
-不想记命令行参数时，可以启动本地 Web 控制面板：
+不想记命令行参数时，可以启动本地 Web 控制面板，或将其直接安装到 Antigravity 侧栏中：
 
 ```sh
 ./ui.sh                 # macOS / Linux
@@ -178,35 +199,115 @@ node bin/agy-aio.mjs ui
 
 Windows 可双击 `ui.bat`，或在命令提示符中运行 `ui.bat`。面板只监听本机，启动后默认自动打开浏览器；加 `--no-open` 不自动打开，`--port <port>` 指定端口（默认自动选择空闲端口）。
 
-面板采用系统自适应的浅色 / 深色主题（也可在右上角手动切换「跟随系统 / 浅色 / 深色」），在面板里可以：
+面板采用系统自适应的浅色 / 深色主题（也可在右上角手动切换「跟随系统 / 浅色 / 深色」），并以 **3×2 六组件状态卡片 + 下方左右分栏（代理设置 / 操作日志）** 展示，在面板里可以：
 
-- 只改代理协议、地址和端口（默认 `7890`，Clash Verge 常见 `7897`），保存后自动同步到已安装的 Antigravity 目录。
-- 高级网络参数与分流 / 直连规则默认折叠在「高级代理与分流设置」中，日常只需改端口，无需展开。
-- 选择胶囊的 CDP 启动模式（免壳原版 App / 独立启动器 / 关闭底栏胶囊），随一键安装或恢复一起生效。
-- 测试代理连通性，查看胶囊、汉化和代理各层状态。
-- 检查汉化包与当前客户端版本是否匹配，并按需触发一键维护。
+- **GitHub 镜像加速**：在顶部工具栏下拉选择预设镜像（`ghfast.top`、`gh-proxy.com`、`ghproxy.net`、`hk.gh-proxy.org`）或输入自定义镜像地址，失败时自动回退 GitHub 直连，并持久化保存。
+- **安装为 Antigravity 侧栏控制面板插件**：点击「组件状态与一键维护」右上角的 **「安装到 Antigravity 侧栏」**（或勾选底部的 `agy 侧栏插件` / 执行 `agy-aio panel install`），即可自包含安装到 `~/.gemini/config/plugins/agy-aio/`；在 Antigravity 插件管理启用 **`agy-aio`** 后即可在内置侧栏直接打开全部控制界面（同时内置 `skills/agy-aio/SKILL.md`，支持对话中由 Agent 调用）。在侧栏内执行需要关闭 Antigravity 的补丁安装/恢复/卸载时，会自动拉起脱离后台进程并把完整日志写入 `~/.agy-aio/`，不会因结束自身宿主而中断；非侵入配置则实时生效。
+- **代理与分流设置**：只改代理协议（选项卡卡片切换 SOCKS5 / HTTP）、地址和端口（默认 `7890`，Clash Verge 常见 `7897`），保存后自动同步到已安装的 Antigravity 目录；高级网络参数与分流规则折叠在「高级代理与分流设置」中。
+- **选项卡切换与参数微调**：通过选项卡卡片直观选择 CDP 启动模式（免壳原版 App / 独立启动器 / 关闭底栏胶囊）、汉化模式（`auto` / `online` / `local`）、开机动画插画（支持在卡片内折叠区调整播放开关、壁纸透明度、开场音量或替换本地 `.mp4`）、AI 桌宠一键启动，以及完工语音模式试听与保存。
+- **检查更新与一键维护**：检查各组件上游 Release 版本与客户端兼容性，勾选需要的模块后执行演练预览、安装、更新后恢复或卸载。
 
 ## 全部 CLI 命令速查
 
-未创建全局命令时，把下表中的 `agy-aio` 替换为 `node bin/agy-aio.mjs`。也可以按照 `install.sh` 结束时的提示，把入口链接到 `~/.local/bin/agy-aio`。
+未创建全局命令时，把下表中的 `agy-aio` 替换为 `node bin/agy-aio.mjs`。也可以按照 `install.sh` 结束时的提示，把入口链接到 `~/.local/bin/agy-aio`。通用网络命令均支持全局选项 `--mirror <url|id>`（如 `--mirror ghfast` / `--mirror direct`）。
 
 | 命令 | 作用 | 常用示例 |
 | --- | --- | --- |
-| `agy-aio status` | 汇总胶囊、汉化、代理三层状态，以及代理端口、CDP 端口和版本 | `agy-aio status --json` |
+| `agy-aio status` | 汇总胶囊、汉化、代理、开机动画、桌宠、语音与侧栏插件状态 | `agy-aio status --json` |
 | `agy-aio doctor` | `status` 的别名，用于快速体检（哈希漂移、签名有效性、DLL 隔离、`LD_PRELOAD` 可达性、出口连通性） | `agy-aio doctor --json` |
-| `agy-aio install` | 安装指定组件，默认安装全部 | `agy-aio install --only capsule,localization,proxy --proxy-port 7890` / `agy-aio install --only capsule --cdp-mode native` |
-| `agy-aio uninstall` | 从 `app.asar.bak` 与 `.orig` 备份还原官方文件、移除 `agy-capsule`，同时保留 `app.asar.bak` 与 `settings.json` | `agy-aio uninstall --only proxy` |
+| `agy-aio install` | 安装指定组件，默认安装核心三层；加 `--only` 可选核心或 `boot,pet,voice,panel` | `agy-aio install --only localization,proxy,capsule --proxy-port 7890` |
+| `agy-aio uninstall` | 从 `app.asar.bak` 与 `.orig` 备份还原官方文件并移除选定插件，保留备份与用户配置 | `agy-aio uninstall --only proxy` |
 | `agy-aio restore` | Antigravity 客户端更新后一键恢复汉化、代理与 CDP 启动器 | `agy-aio restore --yes` |
-| `agy-aio proxy config` | 查看或修改本地代理地址、端口和类型 | `agy-aio proxy config --host 127.0.0.1 --port 7890 --type socks5` |
+| `agy-aio proxy config` | 查看或修改本地代理地址、端口和类型 | `agy-aio proxy config --host 127.0.0.1 --port 7890 --type socks5 --sync` |
 | `agy-aio proxy test` | 测试本地代理到 Google 端点的 TCP / 握手连通性 | `agy-aio proxy test` |
 | `agy-aio proxy build` | 编译 macOS / Linux 的 `.dylib` 或 `.so` | `agy-aio proxy build` |
 | `agy-aio proxy run` | 在代理注入环境中单次运行命令 | `agy-aio proxy run -- agy --help` |
 | `agy-aio launch` | 以 CDP 调试参数启动 Antigravity，不落盘修改 | `agy-aio launch` |
-| `agy-aio update` | 检查上游 Release 版本；加 `--apply` 时拉取并应用更新 | `agy-aio update`（仅检查）/ `agy-aio update --apply`（拉取并应用） |
-| `agy-aio upgrade` | 校验并安装官方客户端更新（可复用已缓存的安装包），随后恢复已启用的补丁 | `agy-aio upgrade --check` / `agy-aio upgrade` / `agy-aio upgrade --dry-run` |
-| `agy-aio ui` | 启动本地 Web 控制面板，可视化修改代理、分流规则并执行一键维护 | `agy-aio ui --port 8787 --no-open` |
+| `agy-aio update` | 检查上游 Release 版本（含核心组件、开机动画与桌宠）；加 `--apply` 拉取并应用更新 | `agy-aio --mirror ghfast update` / `agy-aio update --apply` |
+| `agy-aio boot` | 安装开机动画并在 Gemini / Claude / GPT 插画间自由切换 | `agy-aio boot use claude` / `agy-aio boot themes` |
+| `agy-aio pet` | 查看、安装、启动或卸载 AI 桌宠（`antigravity-pet`） | `agy-aio pet install` / `agy-aio pet launch` |
+| `agy-aio voice` | 查看、配置、试听、缓存语音包或安装完工语音提醒（`agy-voice-notify`） | `agy-aio voice packs glados` / `agy-aio voice test` |
+| `agy-aio fast` | 安装、查看（含 Node/rg 检测）或卸载 MCP 加速插件（`agy-fast`） | `agy-aio fast install` / `agy-aio fast status` |
+| `agy-aio powertools` | 安装、查看或卸载原生界面增强插件（`agy-powertools`） | `agy-aio powertools install` / `agy-aio powertools status` |
+| `agy-aio panel` | 安装、查看或卸载 Antigravity 侧栏控制面板插件（`agy-aio` Sidecar） | `agy-aio panel install` / `agy-aio panel status` |
+| `agy-aio ui` | 启动本地 Web 控制面板，可视化修改所有组件与镜像并执行一键维护 | `agy-aio ui --port 8787 --no-open` |
 
-涉及写入的命令通常支持 `--dry-run` 预览。远程下载的汉化包和 Windows DLL 会强制校验 SHA256，校验失败即拒绝安装。
+涉及写入的命令通常支持 `--dry-run` 预览。远程下载的汉化包、Windows DLL 与 OpenPeon 语音包等资产均校验 SHA256，校验失败即拒绝安装。
+
+### 可选增强 1：开机动画与自定义壁纸（`agy-aio boot`）
+
+集成自 [wynneceles/ai-boot-animations](https://github.com/wynneceles/ai-boot-animations)（代码 GPL-3.0，素材 CC BY-NC-ND 4.0）。本仓库不内置视频资源；首次安装或切换对应插画时按需从上游 Releases 下载并缓存在 `~/.agy-aio/cache/boot-animation/`，**完全不修改 Antigravity 应用本体**：
+
+- `gemini`（✦ Gemini 双剑少女）：发光线稿 → 剑尖星芒 → 双剑相击
+- `claude`（✨ 月下持剑少女）：线稿 → 上色 → 剑光、火凤、烟花
+- `gpt`（🌙 星空塔罗龙娘）：展翅、七张牌亮起 → 光带环绕 → 甩牌挡嘴
+
+```sh
+agy-aio boot themes              # 查看三套插画及缓存状态
+agy-aio boot use gemini          # 切换（未安装底座时会自动安装）为 Gemini 插画
+agy-aio boot use claude          # 切换为 Claude 插画
+agy-aio boot use gpt             # 切换为 GPT 插画
+agy-aio boot uninstall           # 一键卸载清理（也可通过 --only boot 安装/卸载）
+```
+
+安装后可在 Web / 侧栏控制面板的「自定义壁纸与播放参数」折叠区中开关「播放开场动画 / 常驻循环壁纸」、拖动「壁纸透明度 / 开场音量」，或指定本地 `.mp4` 路径替换 `loop.mp4` / `intro.mp4`。支持 macOS 13+ 与 Windows 10/11。
+
+### 可选增强 2：AI 桌宠（`agy-aio pet`）
+
+集成自 [Wlaeg/antigravity-pet](https://github.com/Wlaeg/antigravity-pet)（MIT）。支持 Windows 与 macOS：内置 8 款像素角色与工作抱物，同步 Agent 思考 / 工具 / 完工气泡并支持气泡内审批命令与单图孵化。
+
+```sh
+agy-aio pet status               # 查看桌宠安装与运行状态
+agy-aio pet install              # 从上游最新 Release 安装（自动缓存离线包）
+agy-aio pet launch               # 启动 / 唤起桌宠（快捷键：Win + Alt + P / macOS ⌥ + ⌘ + P）
+agy-aio pet uninstall --yes      # 停止并卸载插件（保留个人配饰与数据）
+```
+
+### 可选增强 3：完工语音提醒（`agy-aio voice`）
+
+自维护的轻量 Antigravity `Stop` Hook 插件（`agy-voice-notify`），支持 Windows、macOS 与 Linux，三种声音模式按需切换，全部配置与语音缓存保存在 `~/.agy-aio/`：
+
+- `tts`：零下载离线系统语音播报，可自定义完工与报错播报词；
+- `pack`：支持 OpenPeon（[PeonPing/og-packs](https://github.com/PeonPing/og-packs)）4 套经典语音包（`clean_chimes` / `peasant` / `glados` / `dota2_axe`），下载前强制校验 SHA256；
+- `custom`：指定本地 `.wav` / `.mp3` 音频文件路径。
+
+```sh
+agy-aio voice install            # 安装语音提醒 Hook 插件
+agy-aio voice config mode pack   # 切换为 OpenPeon 语音包模式
+agy-aio voice packs peasant      # 预下载并校验魔兽农民语音包
+agy-aio voice test               # 试听完工提示音
+```
+
+### 可选增强 4：MCP 加速与原生界面增强（`agy-aio fast` / `agy-aio powertools`）
+
+- **`agy-fast`**（[INK-Q/agy-fast](https://github.com/INK-Q/agy-fast)，MIT）：零运行时依赖的非侵入式 MCP 加速插件（需 Node >= 20，可选搭配 `ripgrep`）。在会话开始注入 `<50ms` 工作区快照，提供 `batch_search`、`read_slices`、`quick_outline`、`apply_edits`、`run_checks` 等合并工具并严格限流至 `≤8.8 KB`，降低长上下文与大仓库下的模型轮次与 Token 消耗。
+- **`agy-powertools`**（[WhiteBr1ck/agy-powertools](https://github.com/WhiteBr1ck/agy-powertools)，MIT）：Antigravity 2.0 原生增强插件（需 Node >= 22.13），提供界面多语言翻译、紧凑排版、阶段汇报、上下文/缓存监控、会话分支与本地用量看板；其内置的「并行检索与读取」软引导可与 `agy-fast` 互补共存。
+
+```sh
+agy-aio fast install             # 下载缓存并安装启用 agy-fast
+agy-aio fast status              # 检查插件、Node >= 20 与 rg 就绪状态
+agy-aio powertools install       # 下载最新 Release 并调用官方安装器（非标准目录自动原子复制）
+agy-aio powertools uninstall     # 卸载并默认保留个人设置（加 --purge 一并清理）
+```
+
+### 可选增强 5：Antigravity 原生侧栏控制面板插件（`agy-aio panel`）
+
+将当前 `agy-aio` 控制面板连同精简自包含运行时与 Skill 打包为 Antigravity Sidecar 插件，即使移动原仓库目录仍可独立工作：
+
+```sh
+agy-aio panel install            # 安装或更新侧栏控制面板插件（也可 --only panel 或在 UI 右上角点击）
+agy-aio panel status             # 查看 Sidecar 入口、Skill 与版本号状态
+agy-aio panel uninstall --yes    # 卸载插件（保留 ~/.agy-aio/ 下的个人配置与缓存）
+```
+
+### 可选增强 6：GitHub 镜像加速（`--mirror`）
+
+对于 GitHub Release / Raw 拉取缓慢的网络环境，可通过顶栏下拉框、全局选项 `--mirror <url|id>` 或环境变量 `AGY_AIO_GITHUB_MIRROR` 指定加速镜像（如 `ghfast` / `https://ghfast.top`、`gh-proxy.com`、`ghproxy.net`、`hk.gh-proxy.org` 或自定义地址），使用 `direct` 可恢复直连；镜像拉取失败时会自动回退到 GitHub 直连。
+
+```sh
+agy-aio --mirror ghfast update --apply
+agy-aio --mirror direct status
+```
 
 ## 客户端更新后一键恢复
 
@@ -234,33 +335,9 @@ node bin\agy-aio.mjs restore
 
 `restore` 会在客户端更新后用新的官方文件刷新汉化备份；`uninstall` 在备份版本与当前客户端不匹配时会拒绝回写以避免白屏。遇到这种情况，请先安装与备份版本匹配的官方客户端，再恢复或重新安装。
 
-## 客户端自升级（`agy-aio upgrade`）
+## 运行时拉取与离线缓存
 
-macOS 上 Squirrel.Mac 的应用内自动更新通常会失败：汉化、代理和 CDP 注入需要改写 bundle 后执行 ad-hoc 重签以保留运行所需的 entitlements，而重签会改变 `cdhash`，使运行中的 App 与官方代码要求（code requirement）不再匹配，更新校验因此被拦截。这时改由 CLI 或控制面板在外部接管升级：
-
-```sh
-agy-aio upgrade --check   # 只检查：当前版本、远端最新版本、pending 缓存是否就绪
-agy-aio upgrade           # 校验官方安装包 → 替换 Antigravity.app → 选择性恢复补丁
-```
-
-- 版本信息来自客户端自身的 electron-builder `latest.yml`；安装包按 SHA-512 与大小校验。若 `pending/Antigravity.zip` 已缓存且校验通过，直接复用，无需重新下载。
-- 升级前会停止 Antigravity 并备份当前 App，任一步失败按备份回滚。
-- 替换完成后只对当前已启用的模块做选择性 `restore`（与客户端版本匹配的汉化、代理注入、CDP 入口），不会把已关闭的模块重新装上。`--dry-run` 预览计划，`--no-restore` 跳过恢复，`--force` 在版本比较异常时仍继续。
-
-Web 控制面板提供同样的流程：点击「检查更新」后，顶部更新横幅会显示远端最新版本或待安装缓存；横幅上的「演练升级」/「一键升级客户端」，以及「三合一组件状态与一键维护」操作栏中的「升级客户端」按钮，都对应上述升级命令（演练对应 `--dry-run`）。正式升级前会二次确认，完成后面板自动刷新状态。
-
-## 仓库维护：同步上游代码
-
-胶囊、汉化和代理能力来自上游仓库，维护者可以用 `scripts/sync-upstream.mjs` 检查并同步：
-
-```sh
-node scripts/sync-upstream.mjs            # 检查上游是否有更新
-node scripts/sync-upstream.mjs --check    # 仅检查，不写入
-node scripts/sync-upstream.mjs --apply    # 拉取并应用更新
-node scripts/sync-upstream.mjs --only capsule,localization
-```
-
-`--only` 指定要处理的上游模块（逗号分隔），默认处理全部模块。`--apply` 会修改 `modules/` 下的上游代码并更新锁定的 commit，执行前请确保工作区干净并已备份未提交的改动。
+`agy-aio` 自身只维护编排逻辑、控制面板、钩子/侧栏插件封装与 `native/proxy-posix/` 原生代理/CDP 启动器代码；`agy-capsule`、中文本地化补丁、Windows 代理 DLL、开机动画、AI 桌宠与 OpenPeon 语音包均在运行时按需从对应 GitHub 仓库拉取最新版本并缓存到 `~/.agy-aio/cache/`。断网或离线时，各模块会自动回退使用本地最新有效缓存。
 
 ## 常见问题
 
@@ -382,8 +459,15 @@ Windows 侧只有两个注入点，宿主加载器和 ABI 期望不同，混装�
 
 | 内容 | 默认位置 |
 | --- | --- |
-| CLI 配置与缓存 | `~/.agy-aio/` |
+| 代理配置与总缓存目录 | `~/.agy-aio/`（含 `config.json` 与 `cache/`） |
+| 镜像与扩展配置文件 | `~/.agy-aio/mirror.json`、`~/.agy-aio/voice-notify.json`、`~/.agy-aio/boot-animation.json` |
+| 可选扩展离线缓存 | `~/.agy-aio/cache/{boot-animation,pet,voice-packs,fast,powertools}/` |
 | 胶囊插件 | `~/.gemini/config/plugins/agy-capsule/` |
+| MCP 加速插件 | `~/.gemini/config/plugins/agy-fast/` |
+| 原生增强插件 | `~/.gemini/config/plugins/agy-powertools/` |
+| 侧栏控制面板插件 | `~/.gemini/config/plugins/agy-aio/` |
+| AI 桌宠插件 | `~/.gemini/config/plugins/antigravity-pet/` |
+| 完工语音插件 | `~/.gemini/config/plugins/agy-voice-notify/` |
 | 胶囊个人设置 | `~/.gemini/config/agy-capsule/settings.json` |
 | 汉化备份 | `app.asar.bak`，与 `app.asar` 同目录 |
 | 代理原始文件备份 | `language_server*.orig`、原始 DLL 等，位于安装目标目录 |
@@ -400,6 +484,11 @@ Windows 上对应的用户目录为 `%USERPROFILE%`。备份文件是 `restore` 
 | [antigravity-cn-community/Antigravity-Chinese-Localization](https://github.com/antigravity-cn-community/Antigravity-Chinese-Localization) | `app.asar` 汉化包与 DOM 翻译引擎 | MIT |
 | [xinayida/anti-proxy](https://github.com/xinayida/anti-proxy) | POSIX Socket Hook、FakeIP、Mach-O launcher | 上游未声明许可证；本项目仅本地编译，不分发二进制 |
 | [yuaotian/antigravity-proxy](https://github.com/yuaotian/antigravity-proxy) | Windows `version.dll` / `dbghelp.dll` / `antigravity_proxy.dll` | BSD-2-Clause |
+| [wynneceles/ai-boot-animations](https://github.com/wynneceles/ai-boot-animations) | 可选 Antigravity 开机动画与 Gemini / Claude / GPT 插画切换 | GPL-3.0 (代码) / CC BY-NC-ND 4.0 (媒体) |
+| [Wlaeg/antigravity-pet](https://github.com/Wlaeg/antigravity-pet) | 可选 Antigravity 原生 AI 像素桌面宠物与气泡审批插件 | MIT |
+| [PeonPing/og-packs](https://github.com/PeonPing/og-packs) | 完工语音可选 OpenPeon 经典提示音与游戏角色语音包（`agy-voice-notify`） | Mixkit / CC-BY-NC-4.0 (按语音包) |
+| [INK-Q/agy-fast](https://github.com/INK-Q/agy-fast) | 可选 MCP 批量检索/切片工具与 SessionStart 快照加速插件（`agy-fast`） | MIT |
+| [WhiteBr1ck/agy-powertools](https://github.com/WhiteBr1ck/agy-powertools) | 可选原生界面增强、紧凑排版、会话分支与本地用量看板（`agy-powertools`） | MIT |
 
 POSIX 代理内嵌的 `fishhook` 使用 BSD-3-Clause，`nlohmann/json` 使用 MIT。感谢所有上游作者和贡献者。
 

@@ -10,6 +10,7 @@ import os from 'node:os';
 import path from 'node:path';
 
 import {
+  ensureWindowsProxyAssets,
   getProxyStatus,
   installProxy,
   testProxyConnectivity,
@@ -340,4 +341,29 @@ test('testProxyConnectivity reports a closed port as unreachable', async t => {
   assert.equal(result.tcpReachable, false);
   assert.equal(result.handshakeOk, false);
   assert.ok(result.error);
+});
+
+test('ensureWindowsProxyAssets falls back to latest cached Windows assets when offline', async t => {
+  const ws = makeWorkspace(t);
+  const winPlatform = { ...ws.platformInfo, os: 'win32', arch: 'x64' };
+  const base = path.join(ws.dataDir, 'cache', 'proxy-win', 'v2.6.6', 'x64');
+  fs.mkdirSync(path.join(base, 'ide'), { recursive: true });
+  fs.mkdirSync(path.join(base, 'cli'), { recursive: true });
+  fs.writeFileSync(path.join(base, 'ide', 'version.dll'), 'v', 'utf8');
+  fs.writeFileSync(path.join(base, 'cli', 'dbghelp.dll'), 'd', 'utf8');
+  fs.writeFileSync(path.join(base, 'cli', 'antigravity_proxy.dll'), 'p', 'utf8');
+
+  const assets = await ensureWindowsProxyAssets({
+    platformInfo: winPlatform,
+    releaseFetcher: async () => {
+      throw new Error('network offline');
+    }
+  });
+
+  assert.equal(assets.ready, true);
+  assert.equal(assets.cached, true);
+  assert.equal(assets.offline, true);
+  assert.equal(assets.tag, 'v2.6.6');
+  assert.equal(assets.ideDir, path.join(base, 'ide'));
+  assert.equal(assets.cliDir, path.join(base, 'cli'));
 });

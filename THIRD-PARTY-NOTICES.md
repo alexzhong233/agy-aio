@@ -1,19 +1,21 @@
 # Third-Party Notices
 
-`agy-aio` is an orchestration layer. It vendors, adapts, or integrates source code and
-prebuilt binaries from the following upstream open-source projects. Each entry records the
-exact upstream commit that this repository is synchronized against (also machine-readable in
-[`modules/upstream-versions.json`](modules/upstream-versions.json)).
+`agy-aio` is an orchestration layer. External plugins, localization payloads, Windows proxy DLLs, and optional boot animation assets are fetched directly from their upstream GitHub Releases at runtime and cached locally under `~/.agy-aio/cache/` (only the adapted POSIX proxy / native CDP launcher lives in `native/proxy-posix/`).
 
 Copyright in all third-party material remains with the respective authors. The notices below
 are provided to satisfy the attribution requirements of the applicable licenses.
 
-| Project | Commit | License | Material used in `agy-aio` |
+| Project | Source | License | Material used in `agy-aio` |
 | --- | --- | --- | --- |
-| [Lumidarin/agy-capsule](https://github.com/Lumidarin/agy-capsule) | `aefb05b938628b14e5773f7b03427fad0b95374e` | MIT | Context/quota/metrics capsule plugin and CDP scripts (`modules/capsule/`) |
-| [antigravity-cn-community/Antigravity-Chinese-Localization](https://github.com/antigravity-cn-community/Antigravity-Chinese-Localization) | `e66b5151cc4e09fb825b1ec0846d720ded7131dc` | MIT | `app.asar` localization payload and DOM localization engine (`modules/localization/`) |
-| [xinayida/anti-proxy](https://github.com/xinayida/anti-proxy) | `abdd2ac89f0e8ff732a6e739da0db383a52f3304` | **Unspecified upstream** (see note) | POSIX socket hook, FakeIP resolver, and Mach-O launcher concepts and code (`modules/proxy-posix/`); embeds `fishhook` (BSD-3-Clause) and `nlohmann/json` (MIT) |
-| [yuaotian/antigravity-proxy](https://github.com/yuaotian/antigravity-proxy) | `ae910aa37beb85681ed8c485137c965b05cf25b1` | BSD-2-Clause | Windows prebuilt `version.dll` / `dbghelp.dll` + `antigravity_proxy.dll` release integration (`modules/proxy-win/` at install time) |
+| [Lumidarin/agy-capsule](https://github.com/Lumidarin/agy-capsule) | Runtime GitHub Releases | MIT | Context/quota/metrics capsule plugin (fetched & cached at runtime; never bundled) |
+| [antigravity-cn-community/Antigravity-Chinese-Localization](https://github.com/antigravity-cn-community/Antigravity-Chinese-Localization) | Runtime GitHub Releases | MIT | `app.asar` localization payload (fetched & cached at runtime; never bundled) |
+| [xinayida/anti-proxy](https://github.com/xinayida/anti-proxy) | `native/proxy-posix/` | **Unspecified upstream** (see note) | POSIX socket hook, FakeIP resolver, and Mach-O launcher adapted in `native/proxy-posix/`; embeds `fishhook` (BSD-3-Clause) and `nlohmann/json` (MIT) |
+| [yuaotian/antigravity-proxy](https://github.com/yuaotian/antigravity-proxy) | Runtime GitHub Releases | BSD-2-Clause | Windows prebuilt `version.dll` / `dbghelp.dll` + `antigravity_proxy.dll` (fetched & cached at runtime; never bundled) |
+| [wynneceles/ai-boot-animations](https://github.com/wynneceles/ai-boot-animations) | Runtime GitHub Releases | GPL-3.0 (code) / CC BY-NC-ND 4.0 (media) | Optional macOS & Windows Antigravity boot overlay and switchable Gemini / Claude / GPT animation assets (fetched & cached at runtime; never bundled) |
+| [Wlaeg/antigravity-pet](https://github.com/Wlaeg/antigravity-pet) | Runtime GitHub Releases | MIT | Optional native Antigravity 2.0 pixel desktop companion plugin (`antigravity-pet`, fetched & cached at runtime; never bundled) |
+| [PeonPing/og-packs](https://github.com/PeonPing/og-packs) | Runtime GitHub Raw (CESP v1.0) | CC-BY-NC-4.0 / Mixkit | Optional OpenPeon sound packs (`clean_chimes`, `peasant`, `glados`, `dota2_axe`) for `agy-voice-notify` (fetched & cached at runtime; never bundled) |
+| [INK-Q/agy-fast](https://github.com/INK-Q/agy-fast) | Runtime GitHub Releases / Tag Archive | MIT | Optional policy-compliant MCP latency & batching accelerator (`agy-fast`, fetched & cached at runtime; never bundled) |
+| [WhiteBr1ck/agy-powertools](https://github.com/WhiteBr1ck/agy-powertools) | Runtime GitHub Releases | MIT | Optional native UI enhancement, Codex-style compact layout, session branching, telemetry & dashboard (`agy-powertools`, fetched & cached at runtime; never bundled) |
 
 ---
 
@@ -190,6 +192,53 @@ SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSE
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR
 OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 POSSIBILITY OF SUCH DAMAGE.
+
+---
+
+## 5. wynneceles/ai-boot-animations
+
+- Repository: https://github.com/wynneceles/ai-boot-animations
+- Integration mode: Optional runtime download from official upstream GitHub Releases (`gemini-v*`, `v*`, `gpt-v*`). No source code or media assets from this upstream project are bundled or redistributed in `agy-aio`.
+- License:
+  - Helper code: **GNU General Public License v3.0 (GPL-3.0)**
+  - Animation video/audio assets: **CC BY-NC-ND 4.0** (personal use & attribution; no commercial use or derivative redistribution)
+- Used for: Non-invasive Antigravity boot animation overlay (`AntigravityBootAnimation`) with runtime switching among the upstream Gemini, Claude, and GPT illustrations on macOS 13+ and Windows 10/11.
+
+---
+
+## 6. Wlaeg/antigravity-pet
+
+- Repository: https://github.com/Wlaeg/antigravity-pet
+- Integration mode: Optional runtime download from official upstream GitHub Releases (`antigravity-pet-*.zip` and `AntigravityPet-macOS-universal.zip`) installed into `~/.gemini/config/plugins/antigravity-pet/`.
+- License: MIT
+- Used for: Real-time pixel desktop pet companion driven by Antigravity lifecycle hooks on Windows and macOS.
+
+---
+
+## 7. PeonPing/og-packs (OpenPeon / CESP)
+
+- Repository: https://github.com/PeonPing/og-packs
+- Integration mode: Optional on-demand download of selected pack manifests (`openpeon.json`) and audio clips with SHA-256 verification into `~/.agy-aio/cache/voice-packs/`.
+- License: See each pack's `openpeon.json` manifest (e.g., Mixkit License for `clean_chimes`, CC-BY-NC-4.0 for `peasant`, `glados`, `dota2_axe`).
+- Used for: Optional sound packs for the self-maintained `agy-voice-notify` completion/error voice hook plugin.
+
+---
+
+## 8. INK-Q/agy-fast
+
+- Repository: https://github.com/INK-Q/agy-fast
+- Integration mode: Optional runtime download from upstream GitHub Releases / Tag Archives installed into `~/.gemini/config/plugins/agy-fast/` and cached in `~/.agy-aio/cache/fast/`. No upstream source or build artifacts are bundled in `agy-aio`.
+- License: MIT
+- Used for: Non-invasive MCP batching tools (`batch_search`, `apply_edits`, `read_slices`, `quick_outline`, `run_checks`) and sub-50ms `SessionStart` snapshot hook for Antigravity.
+
+---
+
+## 9. WhiteBr1ck/agy-powertools
+
+- Repository: https://github.com/WhiteBr1ck/agy-powertools
+- Integration mode: Optional runtime download from official upstream GitHub Releases (`agy-powertools-*.zip`) installed into `~/.gemini/config/plugins/agy-powertools/` and cached in `~/.agy-aio/cache/powertools/`. No upstream source or binaries are bundled in `agy-aio`.
+- License: MIT
+- Used for: Native UI enhancements, multi-language UI localization, Codex-style compact layout and stage updates, session branching, context telemetry, and usage dashboard for Antigravity 2.0.
 
 ---
 

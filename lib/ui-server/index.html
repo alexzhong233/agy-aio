@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="agy-aio-token" content="{{CSRF_TOKEN}}">
     <title>agy-aio 控制面板</title>
+    <script src="/preload.js"></script>
     <script>
       (() => {
         try {
@@ -161,9 +162,9 @@
       }
 
       .app {
-        width: min(980px, 100% - 32px);
+        width: min(1480px, 100% - 32px);
         margin: 0 auto;
-        padding: 24px 0 44px;
+        padding: 14px 0 22px;
       }
 
       /* ---------------- 顶栏 ---------------- */
@@ -171,9 +172,9 @@
       .topbar {
         display: flex;
         flex-wrap: wrap;
-        align-items: flex-start;
-        gap: 16px;
-        padding: 18px 20px;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 18px;
         background: var(--surface);
         border: 1px solid var(--border);
         border-radius: var(--radius);
@@ -182,9 +183,9 @@
 
       .brand {
         display: flex;
-        align-items: flex-start;
+        align-items: center;
         gap: 12px;
-        flex: 1 1 360px;
+        flex: 1 1 460px;
         min-width: 0;
       }
 
@@ -204,6 +205,10 @@
       }
 
       .brandText {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 12px;
         min-width: 0;
       }
 
@@ -212,6 +217,7 @@
         font-size: 16px;
         font-weight: 650;
         letter-spacing: -0.01em;
+        white-space: nowrap;
       }
 
       .pills {
@@ -219,7 +225,7 @@
         flex-wrap: wrap;
         align-items: center;
         gap: 6px;
-        margin-top: 8px;
+        margin-top: 0;
       }
 
       .pill {
@@ -273,6 +279,45 @@
         background: var(--surface);
         color: var(--text);
         box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12);
+      }
+
+      /* ---------------- GitHub 镜像站选择 ---------------- */
+
+      .mirrorControl {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+
+      .mirrorSelect {
+        height: 32px;
+        padding: 0 10px;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        background: var(--surface-2);
+        color: var(--text);
+        font-family: var(--sans);
+        font-size: 12px;
+        font-weight: 550;
+        cursor: pointer;
+      }
+
+      .mirrorCustomInput {
+        height: 32px;
+        width: 190px;
+        padding: 0 10px;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        background: var(--surface-2);
+        color: var(--text);
+        font-family: var(--mono);
+        font-size: 11.5px;
+      }
+
+      .mirrorCustomInput[hidden],
+      #btnMirrorSave[hidden] {
+        display: none;
       }
 
       /* ---------------- 徽章 ---------------- */
@@ -339,42 +384,20 @@
         color: var(--text-muted);
       }
 
-      .banner.info {
-        border-color: var(--accent-border);
-        border-left-color: var(--accent);
-        background: var(--accent-soft);
-      }
-
-      .banner.info strong {
-        color: var(--accent);
-      }
-
-      .banner.withActions {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-      }
-
-      .banner.withActions .bannerBody {
-        flex: 1 1 320px;
-        min-width: 0;
-      }
-
-      .banner.withActions .bannerActions {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-      }
-
-      /* ---------------- 卡片 ---------------- */
+      /* ---------------- 卡片与宽屏布局 ---------------- */
 
       main {
         display: flex;
         flex-direction: column;
         gap: 14px;
-        margin-top: 14px;
+        margin-top: 12px;
+      }
+
+      .bottomGrid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+        gap: 14px;
+        align-items: stretch;
       }
 
       .card {
@@ -382,7 +405,7 @@
         border: 1px solid var(--border);
         border-radius: var(--radius);
         box-shadow: var(--shadow);
-        padding: 20px;
+        padding: 15px 16px;
       }
 
       .cardHead {
@@ -391,7 +414,7 @@
         align-items: flex-start;
         justify-content: space-between;
         gap: 10px;
-        margin-bottom: 16px;
+        margin-bottom: 12px;
       }
 
       .cardHead h2 {
@@ -402,7 +425,7 @@
       }
 
       .hint {
-        margin: 4px 0 0;
+        margin: 3px 0 0;
         font-size: 12px;
         color: var(--text-muted);
       }
@@ -427,8 +450,8 @@
 
       .proxyTop {
         display: grid;
-        grid-template-columns: 150px minmax(0, 1fr) 240px;
-        gap: 12px;
+        grid-template-columns: 118px minmax(0, 1fr) 210px;
+        gap: 10px;
       }
 
       .grid3 {
@@ -786,11 +809,11 @@
         padding: 10px 12px 12px;
       }
 
-      /* ---------------- 组件三栏 ---------------- */
+      /* ---------------- 组件八栏（4×2） ---------------- */
 
       .modules {
         display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 12px;
       }
 
@@ -933,9 +956,9 @@
       .actionBar {
         display: flex;
         flex-direction: column;
-        gap: 12px;
-        margin-top: 16px;
-        padding-top: 16px;
+        gap: 10px;
+        margin-top: 12px;
+        padding-top: 12px;
         border-top: 1px solid var(--border);
       }
 
@@ -1045,21 +1068,21 @@
       }
 
       .updates {
-        display: flex;
-        flex-direction: column;
-        gap: 9px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 8px 14px;
       }
 
       .updateRow {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 10px;
+        gap: 8px;
         font-size: 12.5px;
       }
 
       .updateRow > span:first-child {
-        min-width: 150px;
+        min-width: 120px;
         color: var(--text-muted);
       }
 
@@ -1072,11 +1095,254 @@
         color: var(--text-muted);
       }
 
+      /* ---------------- 选项卡片组（前三个模块通用） ---------------- */
+
+      .choiceGroup {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .choiceLabel {
+        font-size: 12px;
+        color: var(--text-muted);
+      }
+
+      .choiceGrid2 {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+      }
+
+      .choiceCard {
+        appearance: none;
+        text-align: left;
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        padding: 7px 9px;
+        border: 1.5px solid var(--border);
+        border-radius: 9px;
+        background: var(--surface);
+        color: var(--text);
+        font-family: inherit;
+        cursor: pointer;
+        transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+      }
+
+      .choiceCard:hover:not(:disabled) {
+        border-color: var(--border-strong);
+      }
+
+      .choiceCard.selected {
+        border-color: var(--accent);
+        background: var(--accent-soft);
+        box-shadow: 0 0 0 2px var(--accent-soft);
+      }
+
+      .choiceCard:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      .choiceCardTop {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+      }
+
+      .choiceCardName {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 12px;
+        font-weight: 650;
+      }
+
+      .choiceCardDesc {
+        font-size: 11px;
+        color: var(--text-muted);
+        line-height: 1.35;
+      }
+
+      /* ---------------- 开机动画卡片 ---------------- */
+
+      .bootGrid {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .bootThemeBtn {
+        appearance: none;
+        text-align: left;
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        padding: 7px 9px;
+        border: 1.5px solid var(--border);
+        border-radius: 9px;
+        background: var(--surface);
+        color: var(--text);
+        font-family: inherit;
+        cursor: pointer;
+        transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+      }
+
+      .bootThemeBtn:hover:not(:disabled) {
+        border-color: var(--border-strong);
+      }
+
+      .bootThemeBtn.selected {
+        border-color: var(--accent);
+        background: var(--accent-soft);
+        box-shadow: 0 0 0 2px var(--accent-soft);
+      }
+
+      .bootThemeBtn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      .bootThemeTop {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+      }
+
+      .bootThemeName {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 12px;
+        font-weight: 650;
+      }
+
+      .bootThemeDesc {
+        font-size: 11px;
+        color: var(--text-muted);
+        line-height: 1.35;
+      }
+
+      .bootThemeFoot {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+      }
+
+      .bootQuickActions {
+        margin-top: auto;
+        padding-top: 6px;
+        border-top: 1px solid var(--border);
+        display: flex;
+        gap: 8px;
+      }
+
+      .bootQuickActions[hidden],
+      .petQuickActions[hidden],
+      .voiceSubPanel[hidden] {
+        display: none;
+      }
+
+      .petQuickActions,
+      .voiceQuickActions {
+        margin-top: auto;
+        padding-top: 6px;
+        border-top: 1px solid var(--border);
+        display: flex;
+        gap: 8px;
+      }
+
+      .petQuickActions .btn,
+      .voiceQuickActions .btn {
+        flex: 1;
+      }
+
+      .petHighlights {
+        margin: 0;
+        padding-left: 16px;
+        font-size: 11.5px;
+        color: var(--text-muted);
+        line-height: 1.55;
+      }
+
+      .voiceSubPanel {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .voiceInlineInputs {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .voiceInlineInputs input {
+        height: 30px;
+        padding: 0 9px;
+        font-size: 11.5px;
+      }
+
+      .bootQuickActions .btn {
+        width: 100%;
+      }
+
+      #bootCard .note {
+        margin-top: 0;
+        padding: 7px 9px;
+        font-size: 11.5px;
+      }
+
+      .bootPrefsBody {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-top: 8px;
+      }
+
+      .bootChecksRow {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 14px;
+      }
+
+      .bootRangeRow {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) 38px;
+        align-items: center;
+        gap: 8px;
+        font-size: 11.5px;
+        color: var(--text-muted);
+      }
+
+      .bootRangeRow input[type='range'] {
+        width: 100%;
+        padding: 0;
+        height: auto;
+        accent-color: var(--accent);
+      }
+
+      .bootRangeRow .mono {
+        text-align: right;
+        font-size: 11px;
+      }
+
       /* ---------------- 日志 ---------------- */
+
+      #logCard {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
 
       .log {
         margin: 0;
-        height: 220px;
+        flex: 1;
+        min-height: 220px;
+        max-height: 520px;
         overflow: auto;
         padding: 12px 14px;
         border: 1px solid var(--border);
@@ -1123,7 +1389,7 @@
       }
 
       .foot {
-        margin-top: 22px;
+        margin-top: 12px;
         text-align: center;
         font-size: 11.5px;
         color: var(--text-muted);
@@ -1137,13 +1403,40 @@
         opacity: 0.6;
       }
 
-      @media (max-width: 860px) {
+      .panelPluginBar {
+        display: inline-flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .panelPluginBar [hidden] {
+        display: none;
+      }
+
+      body.sidecar #btnShutdown {
+        display: none;
+      }
+
+      body.sidecar .app {
+        width: 100%;
+        padding: 10px 10px 18px;
+      }
+
+      @media (max-width: 1160px) {
         .modules {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 1020px) {
+        .bottomGrid {
           grid-template-columns: 1fr;
         }
 
-        .proxyTop {
-          grid-template-columns: 1fr;
+        .log {
+          height: 220px;
+          flex: none;
         }
       }
 
@@ -1166,6 +1459,7 @@
           padding: 16px;
         }
 
+        .modules,
         .proxyTop,
         .grid3,
         .grid2 {
@@ -1212,6 +1506,18 @@
           </div>
         </div>
         <div class="toolbar">
+          <div class="mirrorControl">
+            <select class="mirrorSelect" id="mirrorSelect" aria-label="GitHub 镜像站">
+              <option value="">GitHub 直连</option>
+              <option value="https://ghfast.top">镜像 · ghfast.top（推荐）</option>
+              <option value="https://gh-proxy.com">镜像 · gh-proxy.com</option>
+              <option value="https://ghproxy.net">镜像 · ghproxy.net</option>
+              <option value="https://hk.gh-proxy.org">镜像 · hk.gh-proxy.org</option>
+              <option value="custom">自定义镜像…</option>
+            </select>
+            <input class="mirrorCustomInput" id="mirrorCustomInput" type="text" placeholder="https://mirror.example" spellcheck="false" hidden />
+            <button class="btn secondary sm" id="btnMirrorSave" type="button" hidden>应用</button>
+          </div>
           <div class="seg" role="group" aria-label="主题模式">
             <button type="button" data-theme-choice="system" aria-pressed="true">跟随系统</button>
             <button type="button" data-theme-choice="light" aria-pressed="false">浅色</button>
@@ -1228,17 +1534,6 @@
         <p id="versionBannerText"></p>
       </div>
 
-      <div class="banner info withActions" id="clientUpdateBanner" role="status" hidden>
-        <div class="bannerBody">
-          <strong id="clientUpdateTitle"></strong>
-          <p id="clientUpdateText"></p>
-        </div>
-        <div class="bannerActions">
-          <button class="btn secondary sm" id="btnBannerDryUpgrade" type="button">演练升级</button>
-          <button class="btn primary sm" id="btnBannerUpgrade" type="button">一键升级客户端</button>
-        </div>
-      </div>
-
       <details class="card updatesCard" id="updatesCard" hidden>
         <summary>
           <span>上游最新版本</span>
@@ -1248,129 +1543,16 @@
       </details>
 
       <main>
-        <section class="card" id="proxyCard">
-          <div class="cardHead">
-            <div>
-              <h2>代理设置</h2>
-              <p class="hint">保存后自动同步到 Desktop / IDE / CLI 的客户端目录，无需手改 config.json。</p>
-            </div>
-            <span class="badge muted" id="proxyEndpointBadge">—</span>
-          </div>
-
-          <div class="proxyTop">
-            <label class="field">
-              <span>代理协议</span>
-              <select id="proxyType">
-                <option value="socks5">SOCKS5</option>
-                <option value="http">HTTP</option>
-              </select>
-            </label>
-            <label class="field">
-              <span>代理地址</span>
-              <input id="proxyHost" type="text" placeholder="127.0.0.1" autocomplete="off" spellcheck="false" />
-            </label>
-            <div class="field">
-              <span>代理端口（7890 / 7897）</span>
-              <div class="row">
-                <input id="proxyPort" type="number" min="1" max="65535" placeholder="7890" aria-label="代理端口" />
-                <button class="btn secondary" id="btnDetect" type="button">自动探测</button>
-              </div>
-            </div>
-          </div>
-
-          <div class="ctaRow">
-            <button class="btn primary" id="btnSaveProxy" type="button">保存并同步</button>
-            <button class="btn secondary" id="btnTestProxy" type="button">测试连通性</button>
-          </div>
-
-          <p class="note">只改代理端口时，下方高级网络与分流规则全部保持默认即可，无需改动。</p>
-
-          <div class="results" id="testResults" hidden></div>
-
-          <details class="adv">
-            <summary>高级代理与分流设置（一般无需修改）</summary>
-            <div class="advBody">
-              <div class="grid3">
-                <label class="inlineCheck">
-                  <input type="checkbox" id="fakeIpEnabled" />
-                  <span>启用 FakeIP</span>
-                </label>
-                <label class="field">
-                  <span>FakeIP CIDR</span>
-                  <input id="fakeIpCidr" type="text" placeholder="198.18.0.0/15" spellcheck="false" />
-                </label>
-                <label class="inlineCheck">
-                  <input type="checkbox" id="childInjection" />
-                  <span>子进程注入（child_injection）</span>
-                </label>
-              </div>
-
-              <div class="grid3">
-                <label class="field">
-                  <span>连接超时 connect_ms</span>
-                  <input id="timeoutConnect" type="number" min="1" placeholder="5000" />
-                </label>
-                <label class="field">
-                  <span>发送超时 send_ms</span>
-                  <input id="timeoutSend" type="number" min="1" placeholder="5000" />
-                </label>
-                <label class="field">
-                  <span>接收超时 recv_ms</span>
-                  <input id="timeoutRecv" type="number" min="1" placeholder="5000" />
-                </label>
-              </div>
-
-              <div class="subhead">
-                <h3>分流规则（proxy_rules.routing.rules）</h3>
-                <button class="btn ghost sm" id="btnAddRule" type="button">添加规则</button>
-              </div>
-
-              <div class="tableWrap">
-                <table class="rules">
-                  <thead>
-                    <tr>
-                      <th>启用</th>
-                      <th>动作</th>
-                      <th>名称</th>
-                      <th>域名（逗号分隔）</th>
-                      <th>IPv4 CIDR（逗号分隔）</th>
-                      <th></th>
-                    </tr>
-                  </thead>
-                  <tbody id="rulesBody"></tbody>
-                </table>
-              </div>
-
-              <div class="grid2">
-                <label class="field">
-                  <span>允许端口 allowed_ports</span>
-                  <input id="allowedPorts" type="text" placeholder="80, 443" spellcheck="false" />
-                </label>
-                <label class="field">
-                  <span>默认动作 default_action</span>
-                  <select id="defaultAction">
-                    <option value="proxy">proxy</option>
-                    <option value="direct">direct</option>
-                  </select>
-                </label>
-              </div>
-
-              <details class="raw">
-                <summary>原始 JSON 预览 / 覆盖编辑</summary>
-                <textarea id="rawConfig" spellcheck="false" aria-label="原始配置 JSON"></textarea>
-                <div class="rawFoot">
-                  <button class="btn ghost sm" id="btnApplyJson" type="button">应用 JSON</button>
-                </div>
-              </details>
-            </div>
-          </details>
-        </section>
-
         <section class="card" id="modulesCard">
           <div class="cardHead">
             <div>
-              <h2>三合一组件状态与一键维护</h2>
-              <p class="hint">安装顺序：中文汉化 → 透明代理 → agy-capsule；macOS 会自动统一重签。</p>
+              <h2>组件状态与一键维护</h2>
+              <p class="hint">默认勾选汉化、代理与胶囊（安装顺序：中文汉化 → 透明代理 → agy-capsule）；其余可按需勾选，macOS 会自动统一重签。</p>
+            </div>
+            <div class="panelPluginBar" id="panelPluginBar">
+              <span class="badge muted" id="panelPluginBadge">侧栏插件 —</span>
+              <button class="btn secondary sm" id="btnPanelPluginInstall" type="button">安装侧栏插件</button>
+              <button class="btn ghost sm" id="btnPanelPluginUninstall" type="button" hidden>卸载插件</button>
             </div>
           </div>
 
@@ -1383,21 +1565,40 @@
               <dl class="kv">
                 <dt>已安装版本</dt>
                 <dd id="capsuleInstalled">—</dd>
-                <dt>内置版本</dt>
+                <dt>本地缓存</dt>
                 <dd id="capsuleBundled">—</dd>
                 <dt>CDP 模式</dt>
                 <dd><span class="badge muted" id="capsuleCdp">—</span></dd>
                 <dt>插件目录</dt>
                 <dd class="path" id="capsuleDir">—</dd>
               </dl>
-              <label class="field">
-                <span>CDP 启动模式</span>
-                <select id="cdpMode">
-                  <option value="native">免壳原版 App（推荐 · 直接点原图标）</option>
-                  <option value="wrapper">独立启动器（Antigravity-CDP.app）</option>
-                  <option value="none">关闭底栏胶囊（仅用侧栏）</option>
+              <div class="choiceGroup">
+                <span class="choiceLabel">CDP 启动模式</span>
+                <select id="cdpMode" hidden aria-hidden="true">
+                  <option value="native">免壳原版 App</option>
+                  <option value="wrapper">独立启动器</option>
+                  <option value="none">关闭底栏胶囊</option>
                 </select>
-              </label>
+                <button type="button" class="choiceCard cdpModeBtn selected" data-cdp-mode="native" aria-pressed="true">
+                  <div class="choiceCardTop">
+                    <span class="choiceCardName">免壳原版 App</span>
+                    <span class="badge ok">推荐</span>
+                  </div>
+                  <span class="choiceCardDesc">直接点原图标启动，无需独立壳程序</span>
+                </button>
+                <button type="button" class="choiceCard cdpModeBtn" data-cdp-mode="wrapper" aria-pressed="false">
+                  <div class="choiceCardTop">
+                    <span class="choiceCardName">独立启动器</span>
+                  </div>
+                  <span class="choiceCardDesc">通过 Antigravity-CDP.app / 快捷方式启动</span>
+                </button>
+                <button type="button" class="choiceCard cdpModeBtn" data-cdp-mode="none" aria-pressed="false">
+                  <div class="choiceCardTop">
+                    <span class="choiceCardName">关闭底栏胶囊</span>
+                  </div>
+                  <span class="choiceCardDesc">不配置 CDP 入口，仅使用侧栏</span>
+                </button>
+              </div>
             </article>
 
             <article class="module">
@@ -1408,7 +1609,7 @@
               <dl class="kv">
                 <dt>客户端版本</dt>
                 <dd id="l10nClient">—</dd>
-                <dt>补丁版本</dt>
+                <dt>缓存补丁</dt>
                 <dd id="l10nBundled">—</dd>
                 <dt>版本匹配</dt>
                 <dd><span class="badge muted" id="l10nMatch">—</span></dd>
@@ -1418,14 +1619,33 @@
                 <dd id="l10nBackup">—</dd>
               </dl>
               <div class="stack">
-                <label class="field">
-                  <span>汉化模式</span>
-                  <select id="l10nMode">
-                    <option value="auto">auto（在线优先，失败后本地构建）</option>
-                    <option value="online">online（仅在线补丁）</option>
-                    <option value="local">local（仅本地构建）</option>
+                <div class="choiceGroup">
+                  <span class="choiceLabel">汉化模式</span>
+                  <select id="l10nMode" hidden aria-hidden="true">
+                    <option value="auto">auto</option>
+                    <option value="online">online</option>
+                    <option value="local">local</option>
                   </select>
-                </label>
+                  <button type="button" class="choiceCard l10nModeBtn selected" data-l10n-mode="auto" aria-pressed="true">
+                    <div class="choiceCardTop">
+                      <span class="choiceCardName">auto · 自动</span>
+                      <span class="badge ok">推荐</span>
+                    </div>
+                    <span class="choiceCardDesc">在线补丁优先，失败时自动本地构建</span>
+                  </button>
+                  <button type="button" class="choiceCard l10nModeBtn" data-l10n-mode="online" aria-pressed="false">
+                    <div class="choiceCardTop">
+                      <span class="choiceCardName">online · 仅在线</span>
+                    </div>
+                    <span class="choiceCardDesc">仅下载 GitHub 预构建补丁</span>
+                  </button>
+                  <button type="button" class="choiceCard l10nModeBtn" data-l10n-mode="local" aria-pressed="false">
+                    <div class="choiceCardTop">
+                      <span class="choiceCardName">local · 仅本地</span>
+                    </div>
+                    <span class="choiceCardDesc">直接在本地解包构建汉化补丁</span>
+                  </button>
+                </div>
                 <label class="inlineCheck">
                   <input type="checkbox" id="allowMismatch" />
                   <span>允许版本不匹配时强制构建</span>
@@ -1446,10 +1666,311 @@
                 <dt>构建 / 缓存</dt>
                 <dd id="proxyArtifacts">—</dd>
               </dl>
+              <div class="choiceGroup">
+                <span class="choiceLabel">代理协议（同步下方设置）</span>
+                <div class="choiceGrid2">
+                  <button type="button" class="choiceCard proxyTypeBtn selected" data-proxy-type="socks5" aria-pressed="true">
+                    <div class="choiceCardTop">
+                      <span class="choiceCardName">SOCKS5</span>
+                    </div>
+                    <span class="choiceCardDesc">通用代理（推荐）</span>
+                  </button>
+                  <button type="button" class="choiceCard proxyTypeBtn" data-proxy-type="http" aria-pressed="false">
+                    <div class="choiceCardTop">
+                      <span class="choiceCardName">HTTP</span>
+                    </div>
+                    <span class="choiceCardDesc">HTTP 代理</span>
+                  </button>
+                </div>
+              </div>
               <details class="targetsWrap">
                 <summary id="targetsSummary">注入目标</summary>
                 <div class="targets" id="proxyTargets"></div>
               </details>
+            </article>
+
+            <article class="module" id="bootCard">
+              <div class="moduleHead">
+                <h3>开机动画（ai-boot-animations）</h3>
+                <span class="badge muted" id="bootBadge">—</span>
+              </div>
+              <dl class="kv">
+                <dt>当前插画</dt>
+                <dd id="bootActive">—</dd>
+                <dt>运行状态</dt>
+                <dd id="bootRunning">—</dd>
+                <dt>已缓存</dt>
+                <dd id="bootCached">—</dd>
+                <dt>安装位置</dt>
+                <dd class="path" id="bootInstallDir">—</dd>
+              </dl>
+
+              <div class="bootGrid" id="bootThemes">
+                <button type="button" class="bootThemeBtn selected" data-boot-theme="gemini">
+                  <div class="bootThemeTop">
+                    <span class="bootThemeName">✦ Gemini 双剑少女</span>
+                    <span class="badge muted" id="bootBadge-gemini">未下载</span>
+                  </div>
+                  <span class="bootThemeDesc">发光线稿 → 剑尖星芒 → 双剑相击（默认）</span>
+                  <div class="bootThemeFoot">
+                    <span class="pill" id="bootTag-gemini">gemini</span>
+                  </div>
+                </button>
+
+                <button type="button" class="bootThemeBtn" data-boot-theme="claude">
+                  <div class="bootThemeTop">
+                    <span class="bootThemeName">✨ 月下持剑少女 (Claude)</span>
+                    <span class="badge muted" id="bootBadge-claude">未下载</span>
+                  </div>
+                  <span class="bootThemeDesc">线稿 → 上色 → 剑光、火凤与烟花</span>
+                  <div class="bootThemeFoot">
+                    <span class="pill" id="bootTag-claude">claude</span>
+                  </div>
+                </button>
+
+                <button type="button" class="bootThemeBtn" data-boot-theme="gpt">
+                  <div class="bootThemeTop">
+                    <span class="bootThemeName">🌙 星空塔罗龙娘 (GPT)</span>
+                    <span class="badge muted" id="bootBadge-gpt">未下载</span>
+                  </div>
+                  <span class="bootThemeDesc">展翅、七牌亮起 → 光带环绕 → 甩牌</span>
+                  <div class="bootThemeFoot">
+                    <span class="pill" id="bootTag-gpt">gpt</span>
+                  </div>
+                </button>
+              </div>
+
+              <p class="note" id="bootUnsupportedNote" hidden>当前系统不支持开机动画（仅支持 macOS 13+ 与 Windows 10/11）。</p>
+
+              <details class="targetsWrap" id="bootCustomizeWrap">
+                <summary>自定义壁纸与播放参数</summary>
+                <div class="bootPrefsBody">
+                  <div class="bootChecksRow">
+                    <label class="inlineCheck">
+                      <input type="checkbox" id="bootPlayIntro" checked />
+                      <span>播放开场动画</span>
+                    </label>
+                    <label class="inlineCheck">
+                      <input type="checkbox" id="bootLoopBackground" checked />
+                      <span>常驻循环壁纸</span>
+                    </label>
+                  </div>
+                  <label class="bootRangeRow">
+                    <span>壁纸透明度</span>
+                    <input id="bootResidualAlpha" type="range" min="0" max="100" step="5" value="25" />
+                    <span class="mono" id="bootAlphaVal">25%</span>
+                  </label>
+                  <label class="bootRangeRow">
+                    <span>开场音量</span>
+                    <input id="bootIntroVolume" type="range" min="0" max="100" step="5" value="100" />
+                    <span class="mono" id="bootVolVal">100%</span>
+                  </label>
+                  <button class="btn secondary sm" id="btnBootSavePrefs" type="button">保存并应用参数</button>
+                  <div class="voiceInlineInputs">
+                    <label class="field">
+                      <span>自定义壁纸 loop.mp4</span>
+                      <input id="bootCustomLoop" type="text" placeholder="本地 .mp4 文件路径（可单独只填壁纸）" spellcheck="false" />
+                    </label>
+                    <label class="field">
+                      <span>自定义开场 intro.mp4（可选）</span>
+                      <input id="bootCustomIntro" type="text" placeholder="留空保留当前开场动画" spellcheck="false" />
+                    </label>
+                    <button class="btn secondary sm" id="btnBootApplyCustom" type="button">替换为本地 MP4</button>
+                  </div>
+                </div>
+              </details>
+
+              <div class="bootQuickActions" id="bootQuickActions" hidden>
+                <button class="btn secondary sm" id="btnBootApply" type="button">当前已生效（选其他插画切换）</button>
+              </div>
+            </article>
+
+            <article class="module" id="petCard">
+              <div class="moduleHead">
+                <h3>AI 桌宠（antigravity-pet）</h3>
+                <span class="badge muted" id="petBadge">—</span>
+              </div>
+              <dl class="kv">
+                <dt>已安装版本</dt>
+                <dd id="petVersion">—</dd>
+                <dt>本地缓存</dt>
+                <dd id="petCached">—</dd>
+                <dt>运行状态</dt>
+                <dd id="petRunning">—</dd>
+                <dt>呼出快捷键</dt>
+                <dd class="mono" id="petShortcut">—</dd>
+                <dt>插件目录</dt>
+                <dd class="path" id="petDir">—</dd>
+              </dl>
+              <ul class="petHighlights">
+                <li>内置 8 款像素角色与工作抱物，自动同步思考 / 工具 / 完工气泡</li>
+                <li>支持气泡内直接审批命令、任务解锁配饰与单图孵化宠物</li>
+                <li>不修改 Antigravity 本体，按需勾选「AI 桌宠」安装</li>
+              </ul>
+              <p class="note" id="petUnsupportedNote" hidden>当前系统不支持 AI 桌宠（仅支持 Windows 与 macOS）。</p>
+              <div class="petQuickActions" id="petQuickActions" hidden>
+                <button class="btn secondary sm" id="btnPetLaunch" type="button">启动 / 唤起桌宠</button>
+              </div>
+            </article>
+
+            <article class="module" id="voiceCard">
+              <div class="moduleHead">
+                <h3>完工语音提醒（agy-voice-notify）</h3>
+                <span class="badge muted" id="voiceBadge">—</span>
+              </div>
+              <dl class="kv">
+                <dt>当前模式</dt>
+                <dd id="voiceModeText">—</dd>
+                <dt>语音包 / 音源</dt>
+                <dd id="voiceSourceText">—</dd>
+                <dt>已缓存语音包</dt>
+                <dd id="voiceCachedPacks">—</dd>
+                <dt>插件目录</dt>
+                <dd class="path" id="voiceDir">—</dd>
+              </dl>
+
+              <div class="choiceGroup">
+                <span class="choiceLabel">声音来源</span>
+                <select id="voiceMode" hidden aria-hidden="true">
+                  <option value="tts">tts</option>
+                  <option value="pack">pack</option>
+                  <option value="custom">custom</option>
+                </select>
+                <button type="button" class="choiceCard voiceModeBtn selected" data-voice-mode="tts" aria-pressed="true">
+                  <div class="choiceCardTop">
+                    <span class="choiceCardName">中文系统语音 (TTS)</span>
+                    <span class="badge ok">离线可用</span>
+                  </div>
+                  <span class="choiceCardDesc">免下载，直接语音播报完工 / 报错台词</span>
+                </button>
+                <button type="button" class="choiceCard voiceModeBtn" data-voice-mode="pack" aria-pressed="false">
+                  <div class="choiceCardTop">
+                    <span class="choiceCardName">OpenPeon 经典语音包</span>
+                  </div>
+                  <span class="choiceCardDesc">柔和提示音 / 魔兽农民 / GLaDOS / 斧王，按需缓存</span>
+                </button>
+                <button type="button" class="choiceCard voiceModeBtn" data-voice-mode="custom" aria-pressed="false">
+                  <div class="choiceCardTop">
+                    <span class="choiceCardName">自定义本地音频</span>
+                  </div>
+                  <span class="choiceCardDesc">指定本机 .wav / .mp3 文件路径</span>
+                </button>
+              </div>
+
+              <div class="voiceSubPanel" id="voiceTtsPanel">
+                <div class="voiceInlineInputs">
+                  <label class="field">
+                    <span>完工播报词</span>
+                    <input id="voiceCompleteText" type="text" placeholder="任务已完成，请回来查看" />
+                  </label>
+                  <label class="field">
+                    <span>报错播报词</span>
+                    <input id="voiceErrorText" type="text" placeholder="任务执行出错了，请回来检查" />
+                  </label>
+                </div>
+              </div>
+
+              <div class="voiceSubPanel" id="voicePackPanel" hidden>
+                <span class="choiceLabel">选择语音包</span>
+                <div class="choiceGrid2">
+                  <button type="button" class="choiceCard voicePackBtn selected" data-voice-pack="clean_chimes" aria-pressed="true">
+                    <div class="choiceCardTop">
+                      <span class="choiceCardName">柔和提示音</span>
+                    </div>
+                    <span class="choiceCardDesc">clean_chimes</span>
+                  </button>
+                  <button type="button" class="choiceCard voicePackBtn" data-voice-pack="peasant" aria-pressed="false">
+                    <div class="choiceCardTop">
+                      <span class="choiceCardName">魔兽农民</span>
+                    </div>
+                    <span class="choiceCardDesc">Job's done!</span>
+                  </button>
+                  <button type="button" class="choiceCard voicePackBtn" data-voice-pack="glados" aria-pressed="false">
+                    <div class="choiceCardTop">
+                      <span class="choiceCardName">GLaDOS</span>
+                    </div>
+                    <span class="choiceCardDesc">Portal</span>
+                  </button>
+                  <button type="button" class="choiceCard voicePackBtn" data-voice-pack="dota2_axe" aria-pressed="false">
+                    <div class="choiceCardTop">
+                      <span class="choiceCardName">Dota2 斧王</span>
+                    </div>
+                    <span class="choiceCardDesc">dota2_axe</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="voiceSubPanel" id="voiceCustomPanel" hidden>
+                <div class="voiceInlineInputs">
+                  <label class="field">
+                    <span>完工音频路径 (.wav / .mp3)</span>
+                    <input id="voiceCustomComplete" type="text" placeholder="本地音频绝对路径" spellcheck="false" />
+                  </label>
+                  <label class="field">
+                    <span>报错音频路径（可选）</span>
+                    <input id="voiceCustomError" type="text" placeholder="留空则复用完工音频" spellcheck="false" />
+                  </label>
+                </div>
+              </div>
+
+              <div class="voiceQuickActions">
+                <button class="btn secondary sm" id="btnVoiceTest" type="button">试听</button>
+                <button class="btn secondary sm" id="btnVoiceSave" type="button">保存设置</button>
+              </div>
+            </article>
+
+            <article class="module" id="fastCard">
+              <div class="moduleHead">
+                <h3>MCP 加速（agy-fast）</h3>
+                <span class="badge muted" id="fastBadge">—</span>
+              </div>
+              <dl class="kv">
+                <dt>已安装版本</dt>
+                <dd id="fastVersion">—</dd>
+                <dt>本地缓存</dt>
+                <dd id="fastCached">—</dd>
+                <dt>Node >= 20</dt>
+                <dd id="fastNodeState">—</dd>
+                <dt>ripgrep (rg)</dt>
+                <dd id="fastRgState">—</dd>
+                <dt>插件目录</dt>
+                <dd class="path" id="fastDir">—</dd>
+              </dl>
+              <ul class="petHighlights">
+                <li>开局 &lt;50ms 注入结构快照，合并批量搜索与符号切片读取</li>
+                <li>硬控 ≤8.8 KB 防溢出，大仓库显著减少轮次与 Token 消耗</li>
+              </ul>
+              <div class="voiceQuickActions">
+                <button class="btn secondary sm" id="btnFastInstall" type="button">安装 / 更新</button>
+                <button class="btn ghost sm" id="btnFastUninstall" type="button" hidden>卸载</button>
+              </div>
+            </article>
+
+            <article class="module" id="powertoolsCard">
+              <div class="moduleHead">
+                <h3>原生增强（agy-powertools）</h3>
+                <span class="badge muted" id="powertoolsBadge">—</span>
+              </div>
+              <dl class="kv">
+                <dt>已安装版本</dt>
+                <dd id="powertoolsVersion">—</dd>
+                <dt>本地缓存</dt>
+                <dd id="powertoolsCached">—</dd>
+                <dt>Node >= 22.13</dt>
+                <dd id="powertoolsNodeState">—</dd>
+                <dt>界面语言 / 开关</dt>
+                <dd id="powertoolsSummary">—</dd>
+                <dt>插件目录</dt>
+                <dd class="path" id="powertoolsDir">—</dd>
+              </dl>
+              <ul class="petHighlights">
+                <li>紧凑排版、阶段汇报、上下文/缓存监控、会话分支与本地用量面板</li>
+                <li>与 agy-fast 并行检索引导互补，不改动原生历史数据</li>
+              </ul>
+              <div class="voiceQuickActions">
+                <button class="btn secondary sm" id="btnPowertoolsInstall" type="button">安装 / 更新</button>
+                <button class="btn ghost sm" id="btnPowertoolsUninstall" type="button" hidden>卸载</button>
+              </div>
             </article>
           </div>
 
@@ -1458,28 +1979,153 @@
               <label><input type="checkbox" class="moduleCheck" value="localization" checked /> 中文汉化</label>
               <label><input type="checkbox" class="moduleCheck" value="proxy" checked /> 透明代理</label>
               <label><input type="checkbox" class="moduleCheck" value="capsule" checked /> agy-capsule</label>
+              <label><input type="checkbox" class="moduleCheck" value="boot" /> 开机动画</label>
+              <label><input type="checkbox" class="moduleCheck" value="pet" /> AI 桌宠</label>
+              <label><input type="checkbox" class="moduleCheck" value="voice" /> 完工语音</label>
+              <label><input type="checkbox" class="moduleCheck" value="fast" /> agy-fast 加速</label>
+              <label><input type="checkbox" class="moduleCheck" value="powertools" /> agy-powertools</label>
+              <label><input type="checkbox" class="moduleCheck" value="panel" /> agy 侧栏插件</label>
             </div>
             <div class="actions">
               <button class="btn secondary actionBtn" data-action="dry-run" type="button">演练预览 (Dry-Run)</button>
               <button class="btn primary actionBtn" data-action="install" type="button">一键安装</button>
               <button class="btn secondary actionBtn" data-action="restore" type="button">更新后恢复</button>
               <button class="btn danger actionBtn" data-action="uninstall" type="button">一键卸载</button>
-              <button class="btn secondary" id="btnUpgradeClient" type="button">升级客户端</button>
               <button class="btn ghost push" id="btnLaunch" type="button">启动 Antigravity</button>
             </div>
           </div>
         </section>
 
-        <section class="card" id="logCard">
-          <div class="cardHead">
-            <div>
-              <h2>操作日志</h2>
-              <p class="hint">日志与终端输出一致，已去除 ANSI 颜色码。</p>
+        <div class="bottomGrid">
+          <section class="card" id="proxyCard">
+            <div class="cardHead">
+              <div>
+                <h2>代理设置</h2>
+                <p class="hint">保存后自动同步到 Desktop / IDE / CLI 目录，无需手改 config.json。</p>
+              </div>
+              <span class="badge muted" id="proxyEndpointBadge">—</span>
             </div>
-            <button class="btn ghost sm" id="btnClearLog" type="button">清空</button>
-          </div>
-          <pre class="log" id="logView" data-empty="1">等待操作…</pre>
-        </section>
+
+            <div class="proxyTop">
+              <label class="field">
+                <span>代理协议</span>
+                <select id="proxyType">
+                  <option value="socks5">SOCKS5</option>
+                  <option value="http">HTTP</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>代理地址</span>
+                <input id="proxyHost" type="text" placeholder="127.0.0.1" autocomplete="off" spellcheck="false" />
+              </label>
+              <div class="field proxyPortField">
+                <span>代理端口（7890 / 7897）</span>
+                <div class="row">
+                  <input id="proxyPort" type="number" min="1" max="65535" placeholder="7890" aria-label="代理端口" />
+                  <button class="btn secondary" id="btnDetect" type="button">自动探测</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="ctaRow">
+              <button class="btn primary" id="btnSaveProxy" type="button">保存并同步</button>
+              <button class="btn secondary" id="btnTestProxy" type="button">测试连通性</button>
+            </div>
+
+            <p class="note">只改代理端口时，下方高级网络与分流规则全部保持默认即可，无需改动。</p>
+
+            <div class="results" id="testResults" hidden></div>
+
+            <details class="adv">
+              <summary>高级代理与分流设置（一般无需修改）</summary>
+              <div class="advBody">
+                <div class="grid3">
+                  <label class="inlineCheck">
+                    <input type="checkbox" id="fakeIpEnabled" />
+                    <span>启用 FakeIP</span>
+                  </label>
+                  <label class="field">
+                    <span>FakeIP CIDR</span>
+                    <input id="fakeIpCidr" type="text" placeholder="198.18.0.0/15" spellcheck="false" />
+                  </label>
+                  <label class="inlineCheck">
+                    <input type="checkbox" id="childInjection" />
+                    <span>子进程注入（child_injection）</span>
+                  </label>
+                </div>
+
+                <div class="grid3">
+                  <label class="field">
+                    <span>连接超时 connect_ms</span>
+                    <input id="timeoutConnect" type="number" min="1" placeholder="5000" />
+                  </label>
+                  <label class="field">
+                    <span>发送超时 send_ms</span>
+                    <input id="timeoutSend" type="number" min="1" placeholder="5000" />
+                  </label>
+                  <label class="field">
+                    <span>接收超时 recv_ms</span>
+                    <input id="timeoutRecv" type="number" min="1" placeholder="5000" />
+                  </label>
+                </div>
+
+                <div class="subhead">
+                  <h3>分流规则（proxy_rules.routing.rules）</h3>
+                  <button class="btn ghost sm" id="btnAddRule" type="button">添加规则</button>
+                </div>
+
+                <div class="tableWrap">
+                  <table class="rules">
+                    <thead>
+                      <tr>
+                        <th>启用</th>
+                        <th>动作</th>
+                        <th>名称</th>
+                        <th>域名（逗号分隔）</th>
+                        <th>IPv4 CIDR（逗号分隔）</th>
+                        <th></th>
+                      </tr>
+                    </thead>
+                    <tbody id="rulesBody"></tbody>
+                  </table>
+                </div>
+
+                <div class="grid2">
+                  <label class="field">
+                    <span>允许端口 allowed_ports</span>
+                    <input id="allowedPorts" type="text" placeholder="80, 443" spellcheck="false" />
+                  </label>
+                  <label class="field">
+                    <span>默认动作 default_action</span>
+                    <select id="defaultAction">
+                      <option value="proxy">proxy</option>
+                      <option value="direct">direct</option>
+                    </select>
+                  </label>
+                </div>
+
+                <details class="raw">
+                  <summary>原始 JSON 预览 / 覆盖编辑</summary>
+                  <textarea id="rawConfig" spellcheck="false" aria-label="原始配置 JSON"></textarea>
+                  <div class="rawFoot">
+                    <button class="btn ghost sm" id="btnApplyJson" type="button">应用 JSON</button>
+                  </div>
+                </details>
+              </div>
+            </details>
+          </section>
+
+          <section class="card" id="logCard">
+            <div class="cardHead">
+              <div>
+                <h2>操作日志</h2>
+                <p class="hint">日志与终端输出一致，已去除 ANSI 颜色码。</p>
+              </div>
+              <button class="btn ghost sm" id="btnClearLog" type="button">清空</button>
+            </div>
+            <pre class="log" id="logView" data-empty="1">等待操作…</pre>
+          </section>
+        </div>
       </main>
 
       <p class="foot">
@@ -1495,15 +2141,21 @@
 
         const TOKEN =
           (document.querySelector('meta[name="agy-aio-token"]') || {}).content || '';
+        const IS_SIDECAR = Boolean(window.sidecar && typeof window.sidecar.fetch === 'function');
         const THEME_KEY = 'agy-aio-theme';
         const state = {
           status: null,
           config: null,
           updates: null,
-          clientUpdate: null,
           busy: false,
           closed: false,
-          cdpModeTouched: false
+          cdpModeTouched: false,
+          selectedBootTheme: 'gemini',
+          bootThemeTouched: false,
+          bootPrefsDirty: false,
+          selectedVoiceMode: 'tts',
+          selectedVoicePack: 'clean_chimes',
+          voiceFormDirty: false
         };
 
         const $ = id => document.getElementById(id);
@@ -1515,11 +2167,34 @@
           '#btnLaunch',
           '#btnUpdates',
           '#btnRefresh',
-          '#btnUpgradeClient',
-          '#btnBannerDryUpgrade',
-          '#btnBannerUpgrade',
-          '.actionBtn'
+          '.actionBtn',
+          '.cdpModeBtn',
+          '.l10nModeBtn',
+          '.proxyTypeBtn',
+          '#btnBootApply',
+          '#btnBootSavePrefs',
+          '#btnBootApplyCustom',
+          '.bootThemeBtn',
+          '#btnPetLaunch',
+          '.voiceModeBtn',
+          '.voicePackBtn',
+          '#btnVoiceTest',
+          '#btnVoiceSave',
+          '#btnFastInstall',
+          '#btnFastUninstall',
+          '#btnPowertoolsInstall',
+          '#btnPowertoolsUninstall',
+          '#btnPanelPluginInstall',
+          '#btnPanelPluginUninstall',
+          '#mirrorSelect',
+          '#btnMirrorSave'
         ];
+
+        const BOOT_THEME_LABELS = {
+          gemini: 'Gemini 双剑少女',
+          claude: '月下持剑少女 (Claude)',
+          gpt: '星空塔罗龙娘 (GPT)'
+        };
 
         const CODESIGN_LABELS = {
           google: 'Google 官方签名',
@@ -1543,11 +2218,12 @@
           const init = { method, headers: {} };
           if (method !== 'GET' && method !== 'HEAD') {
             init.headers['Content-Type'] = 'application/json';
-            init.headers['x-agy-aio-token'] = TOKEN;
+            if (!IS_SIDECAR) init.headers['x-agy-aio-token'] = TOKEN;
             init.body = JSON.stringify(options.body === undefined ? {} : options.body);
           }
 
-          const response = await fetch(pathname, init);
+          const fetcher = IS_SIDECAR ? window.sidecar.fetch : window.fetch.bind(window);
+          const response = await fetcher(pathname, init);
           const text = await response.text();
           let data = null;
           if (text) {
@@ -1652,6 +2328,35 @@
           document.querySelectorAll(BUSY_SELECTORS.join(',')).forEach(el => {
             el.disabled = busy || state.closed;
           });
+          if (!busy && !state.closed) {
+            const boot = state.status && state.status.bootAnimation;
+            const bootSupported = !boot || boot.supported !== false;
+            const bootCheck = document.querySelector('input.moduleCheck[value="boot"]');
+            if (bootCheck) {
+              bootCheck.disabled = !bootSupported;
+              if (!bootSupported) bootCheck.checked = false;
+            }
+            document.querySelectorAll('.bootThemeBtn').forEach(btn => {
+              btn.disabled = !bootSupported;
+            });
+            updateBootApplyButton();
+            const bootCustomBtn = $('btnBootApplyCustom');
+            if (bootCustomBtn) {
+              bootCustomBtn.disabled = !bootSupported || !boot || !boot.installed;
+            }
+            const bootPrefsBtn = $('btnBootSavePrefs');
+            if (bootPrefsBtn) bootPrefsBtn.disabled = !bootSupported;
+
+            const pet = state.status && state.status.pet;
+            const petSupported = !pet || pet.supported !== false;
+            const petCheck = document.querySelector('input.moduleCheck[value="pet"]');
+            if (petCheck) {
+              petCheck.disabled = !petSupported;
+              if (!petSupported) petCheck.checked = false;
+            }
+            const petLaunchBtn = $('btnPetLaunch');
+            if (petLaunchBtn) petLaunchBtn.disabled = !pet || !petSupported || !pet.installed;
+          }
           document.body.classList.toggle('busy', busy);
         }
 
@@ -1688,6 +2393,10 @@
             root.dataset.theme = choice;
           } else {
             delete root.dataset.theme;
+          }
+          if (document.body) {
+            document.body.style.background = '';
+            document.body.style.color = '';
           }
           document.querySelectorAll('[data-theme-choice]').forEach(button => {
             const active = button.dataset.themeChoice === choice;
@@ -1743,45 +2452,65 @@
           } else {
             banner.hidden = true;
           }
+
+          renderMirror(status.mirror || {});
         }
 
-        function renderClientUpdateBanner(clientUpdate) {
-          const banner = $('clientUpdateBanner');
-          if (!banner) return;
-          const info = isPlainObject(clientUpdate) ? clientUpdate : {};
-          const pending = isPlainObject(info.pendingUpdate) ? info.pendingUpdate : {};
-          const pendingReady = Boolean(pending.exists);
-          const remoteReady = info.updateAvailable === true;
-          if (!pendingReady && !remoteReady) {
-            banner.hidden = true;
-            return;
-          }
+        function renderMirror(mirrorInfo) {
+          const select = $('mirrorSelect');
+          const customInput = $('mirrorCustomInput');
+          const saveBtn = $('btnMirrorSave');
+          if (!select || !customInput || !saveBtn) return;
 
-          const current = info.clientVersion ? String(info.clientVersion).replace(/^v/i, '') : '';
-          const latest = info.latestVersion ? String(info.latestVersion).replace(/^v/i, '') : '';
-          $('clientUpdateTitle').textContent = latest
-            ? `客户端有新版本 v${latest}${current ? `（当前 v${current}）` : ''}`
-            : '检测到待安装的客户端更新缓存';
-
-          const parts = [];
-          if (info.autoUpdateBlocked) {
-            parts.push(
-              'macOS ad-hoc 重签会拦截应用内自动更新：重签后 cdhash 与官方代码要求不再匹配。可在此直接接管升级，完成后自动恢复已启用的汉化 / 代理 / 胶囊补丁。'
-            );
+          const value = typeof mirrorInfo.mirror === 'string' ? mirrorInfo.mirror : '';
+          const presetUrls = new Set(['', 'https://ghfast.top', 'https://gh-proxy.com', 'https://ghproxy.net', 'https://hk.gh-proxy.org']);
+          if (presetUrls.has(value)) {
+            select.value = value;
+            if (document.activeElement !== customInput) {
+              customInput.hidden = true;
+              saveBtn.hidden = true;
+            }
           } else {
-            parts.push('可在此直接升级客户端，完成后自动恢复已启用的汉化 / 代理 / 胶囊补丁。');
+            select.value = 'custom';
+            customInput.hidden = false;
+            saveBtn.hidden = false;
+            if (document.activeElement !== customInput) {
+              customInput.value = value;
+            }
           }
-          if (latest) parts.push(`远端最新版本 v${latest}。`);
-          if (pendingReady) {
-            parts.push(
-              `待安装缓存 ${pending.fileName || 'Antigravity.zip'}${
-                info.pendingMatchesLatest ? '（校验匹配远端最新版本）' : ''
-              } 已就绪。`
-            );
-          }
-          if (info.remoteError) parts.push(`远端检查失败：${info.remoteError}`);
-          $('clientUpdateText').textContent = parts.join(' ');
-          banner.hidden = false;
+        }
+
+        function syncCdpModeCards(value) {
+          const next = value === 'wrapper' || value === 'none' ? value : 'native';
+          const select = $('cdpMode');
+          if (select) select.value = next;
+          document.querySelectorAll('.cdpModeBtn').forEach(btn => {
+            const active = btn.dataset.cdpMode === next;
+            btn.classList.toggle('selected', active);
+            btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+          });
+        }
+
+        function syncL10nModeCards(value) {
+          const next = value === 'online' || value === 'local' ? value : 'auto';
+          const select = $('l10nMode');
+          if (select) select.value = next;
+          document.querySelectorAll('.l10nModeBtn').forEach(btn => {
+            const active = btn.dataset.l10nMode === next;
+            btn.classList.toggle('selected', active);
+            btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+          });
+        }
+
+        function syncProxyTypeCards(value) {
+          const next = value === 'http' ? 'http' : 'socks5';
+          const select = $('proxyType');
+          if (select && select.value !== next) select.value = next;
+          document.querySelectorAll('.proxyTypeBtn').forEach(btn => {
+            const active = btn.dataset.proxyType === next;
+            btn.classList.toggle('selected', active);
+            btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+          });
         }
 
         function selectedCdpMode() {
@@ -1814,7 +2543,7 @@
               'capsuleInstalled',
               capsule.installedVersion || (capsule.installed ? '未知' : '未安装')
             );
-            setText('capsuleBundled', capsule.bundledVersion || '—');
+            setText('capsuleBundled', capsule.cachedVersion || capsule.bundledVersion || '—');
 
             const cdp = isPlainObject(capsule.cdp) ? capsule.cdp : {};
             const detected =
@@ -1826,15 +2555,13 @@
             );
 
             if (!state.cdpModeTouched) {
-              const select = $('cdpMode');
-              if (select) {
-                select.value =
-                  detected === 'none'
-                    ? platform.os === 'darwin'
-                      ? 'native'
-                      : 'wrapper'
-                    : detected;
-              }
+              syncCdpModeCards(
+                detected === 'none'
+                  ? platform.os === 'darwin'
+                    ? 'native'
+                    : 'wrapper'
+                  : detected
+              );
             }
 
             setText('capsuleDir', capsule.pluginDir || '—');
@@ -1855,7 +2582,7 @@
               l10n.localized ? '已汉化' : found ? '未汉化' : '未检测'
             );
             setText('l10nClient', l10n.clientVersion || '未知');
-            setText('l10nBundled', l10n.bundledVersion || '未知');
+            setText('l10nBundled', l10n.cachedVersion || l10n.bundledVersion || '—');
 
             const match = l10n.versionMatch;
             if (match === 'match') setBadge('l10nMatch', 'ok', '匹配');
@@ -1901,6 +2628,359 @@
           }
 
           renderTargets(proxy);
+          renderBootAnimation(status.bootAnimation || {});
+          renderPet(status.pet || {});
+          renderVoice(status.voice || {});
+          renderFast(status.fast || {});
+          renderPowertools(status.powertools || {});
+          renderPanelPlugin(status.panelPlugin || {}, Boolean(status.sidecarMode));
+        }
+
+        function renderFast(fast) {
+          const installBtn = $('btnFastInstall');
+          const uninstallBtn = $('btnFastUninstall');
+          if (fast.error) {
+            setBadge('fastBadge', 'err', '读取失败');
+            setText('fastVersion', '—');
+            setText('fastCached', '—');
+            setText('fastNodeState', '—');
+            setText('fastRgState', '—');
+            setText('fastDir', '—');
+            return;
+          }
+          setBadge('fastBadge', fast.installed ? 'ok' : 'muted', fast.installed ? '已安装' : '未安装');
+          setText('fastVersion', fast.version || (fast.installed ? '已安装' : '未安装'));
+          setText('fastCached', fast.cachedTag || '—');
+          setText('fastNodeState', fast.nodeOk ? `${fast.nodeVersion || '就绪'}` : `${fast.nodeVersion || '需 >=20'}`);
+          setText('fastRgState', fast.hasRipgrep ? '已就绪' : '可选（未装）');
+          setText('fastDir', fast.pluginDir || '—');
+          if (installBtn) installBtn.textContent = fast.installed ? '检查 / 更新' : '一键安装';
+          if (uninstallBtn) uninstallBtn.hidden = !fast.installed;
+        }
+
+        function renderPowertools(pt) {
+          const installBtn = $('btnPowertoolsInstall');
+          const uninstallBtn = $('btnPowertoolsUninstall');
+          if (pt.error) {
+            setBadge('powertoolsBadge', 'err', '读取失败');
+            setText('powertoolsVersion', '—');
+            setText('powertoolsCached', '—');
+            setText('powertoolsNodeState', '—');
+            setText('powertoolsSummary', '—');
+            setText('powertoolsDir', '—');
+            return;
+          }
+          setBadge('powertoolsBadge', pt.installed ? 'ok' : 'muted', pt.installed ? '已安装' : '未安装');
+          setText('powertoolsVersion', pt.version || (pt.installed ? '已安装' : '未安装'));
+          setText('powertoolsCached', pt.cachedTag || '—');
+          setText('powertoolsNodeState', pt.nodeOk ? `${pt.nodeVersion || '就绪'}` : `${pt.nodeVersion || '需 >=22.13'}`);
+          const s = isPlainObject(pt.settingsSummary) ? pt.settingsSummary : {};
+          const flags = [s.compact ? '紧凑' : null, s.stageUpdates ? '汇报' : null, s.efficientIO ? '并行引导' : null]
+            .filter(Boolean)
+            .join('/');
+          setText('powertoolsSummary', `${s.language || '—'}${flags ? ` (${flags})` : ''}`);
+          setText('powertoolsDir', pt.pluginDir || '—');
+          if (installBtn) installBtn.textContent = pt.installed ? '检查 / 更新' : '一键安装';
+          if (uninstallBtn) uninstallBtn.hidden = !pt.installed;
+        }
+
+        function renderPanelPlugin(panelPlugin, sidecarMode) {
+          const badge = $('panelPluginBadge');
+          const installBtn = $('btnPanelPluginInstall');
+          const uninstallBtn = $('btnPanelPluginUninstall');
+          if (!badge || !installBtn || !uninstallBtn) return;
+
+          if (IS_SIDECAR || sidecarMode) {
+            setBadge('panelPluginBadge', 'ok', '侧栏内置运行中');
+            uninstallBtn.hidden = true;
+            if (panelPlugin && panelPlugin.updateAvailable) {
+              installBtn.hidden = false;
+              installBtn.textContent = '同步更新插件';
+            } else {
+              installBtn.hidden = true;
+            }
+            return;
+          }
+
+          if (panelPlugin && panelPlugin.error) {
+            setBadge('panelPluginBadge', 'err', '侧栏插件读取失败');
+            installBtn.hidden = false;
+            installBtn.textContent = '安装到 Antigravity 侧栏';
+            uninstallBtn.hidden = true;
+            return;
+          }
+
+          if (panelPlugin && panelPlugin.installed) {
+            const ver = panelPlugin.installedVersion || panelPlugin.version || '';
+            setBadge('panelPluginBadge', 'ok', ver ? `侧栏插件 v${ver}` : '侧栏插件 已安装');
+            installBtn.hidden = false;
+            installBtn.textContent = panelPlugin.updateAvailable ? '更新侧栏插件' : '重新同步侧栏插件';
+            uninstallBtn.hidden = false;
+          } else {
+            setBadge('panelPluginBadge', 'muted', '侧栏插件 未安装');
+            installBtn.hidden = false;
+            installBtn.textContent = '安装到 Antigravity 侧栏';
+            uninstallBtn.hidden = true;
+          }
+        }
+
+        function updateBootApplyButton() {
+          const wrap = $('bootQuickActions');
+          const applyBtn = $('btnBootApply');
+          if (!wrap || !applyBtn) return;
+
+          const boot = state.status && state.status.bootAnimation;
+          const supported = boot && boot.supported !== false;
+          if (!boot || !supported || boot.error || !boot.installed) {
+            wrap.hidden = true;
+            return;
+          }
+
+          wrap.hidden = false;
+          const selected = state.selectedBootTheme || 'gemini';
+          if (boot.activeTheme && selected === boot.activeTheme) {
+            applyBtn.textContent = '当前已生效（选其他插画切换）';
+            applyBtn.className = 'btn secondary sm';
+            applyBtn.disabled = true;
+            return;
+          }
+
+          applyBtn.textContent = `切换为 ${BOOT_THEME_LABELS[selected] || selected}`;
+          applyBtn.className = 'btn primary sm';
+          applyBtn.disabled = Boolean(state.busy || state.closed);
+        }
+
+        function selectBootTheme(theme) {
+          if (theme !== 'gemini' && theme !== 'claude' && theme !== 'gpt') return;
+          state.selectedBootTheme = theme;
+          document.querySelectorAll('.bootThemeBtn').forEach(btn => {
+            btn.classList.toggle('selected', btn.dataset.bootTheme === theme);
+          });
+          updateBootApplyButton();
+        }
+
+        function renderBootAnimation(boot) {
+          const supported = boot.supported !== false;
+          const unsupportedNote = $('bootUnsupportedNote');
+          if (unsupportedNote) unsupportedNote.hidden = supported;
+
+          const bootCheck = document.querySelector('input.moduleCheck[value="boot"]');
+          if (bootCheck && !state.busy && !state.closed) {
+            bootCheck.disabled = !supported;
+            if (!supported) bootCheck.checked = false;
+          }
+          document.querySelectorAll('.bootThemeBtn').forEach(btn => {
+            if (!state.busy && !state.closed) btn.disabled = !supported;
+          });
+
+          if (boot.error) {
+            setBadge('bootBadge', 'err', '读取失败');
+            setText('bootActive', '—');
+            setText('bootRunning', '—');
+            setText('bootCached', '—');
+            setText('bootInstallDir', '—');
+            updateBootApplyButton();
+            return;
+          }
+
+          if (!supported) {
+            setBadge('bootBadge', 'muted', '当前系统不支持');
+            setText('bootActive', '不支持');
+            setText('bootRunning', '—');
+            setText('bootCached', '—');
+            setText('bootInstallDir', '—');
+            updateBootApplyButton();
+            return;
+          }
+
+          setBadge(
+            'bootBadge',
+            boot.installed ? 'ok' : 'muted',
+            boot.installed ? '已安装' : '未安装'
+          );
+
+          const activeInfo = boot.activeThemeInfo || {};
+          setText(
+            'bootActive',
+            boot.installed && boot.activeTheme
+              ? `${activeInfo.symbol || ''} ${activeInfo.name || boot.activeTheme}`.trim()
+              : '未安装'
+          );
+          setText('bootRunning', boot.running ? '运行中' : '未运行');
+          const cached = Array.isArray(boot.cachedThemes) ? boot.cachedThemes : [];
+          setText('bootCached', cached.length > 0 ? cached.join(', ') : '无');
+          setText('bootInstallDir', boot.appPath || boot.installDir || '—');
+
+          const cachedTags = isPlainObject(boot.cachedTags) ? boot.cachedTags : {};
+          for (const id of ['gemini', 'claude', 'gpt']) {
+            const isCurrent = boot.installed && boot.activeTheme === id;
+            const isCached = cached.includes(id);
+            setBadge(
+              `bootBadge-${id}`,
+              isCurrent ? 'ok' : isCached ? 'warn' : 'muted',
+              isCurrent ? '生效中' : isCached ? '已缓存' : '未下载'
+            );
+            setText(`bootTag-${id}`, cachedTags[id] ? `缓存 ${cachedTags[id]}` : id);
+          }
+
+          if (!state.bootThemeTouched && boot.activeTheme) {
+            selectBootTheme(boot.activeTheme);
+          }
+
+          if (!state.bootPrefsDirty) {
+            const prefs = isPlainObject(boot.preferences) ? boot.preferences : {};
+            const playIntroEl = $('bootPlayIntro');
+            const loopBgEl = $('bootLoopBackground');
+            const alphaEl = $('bootResidualAlpha');
+            const volEl = $('bootIntroVolume');
+            if (playIntroEl) playIntroEl.checked = prefs.playIntro !== false;
+            if (loopBgEl) loopBgEl.checked = prefs.loopBackground !== false;
+            const alphaPct = Math.round(
+              (typeof prefs.residualAlpha === 'number' ? prefs.residualAlpha : 0.25) * 100
+            );
+            const volPct = Math.round(
+              (typeof prefs.introVolume === 'number' ? prefs.introVolume : 1) * 100
+            );
+            if (alphaEl) alphaEl.value = String(alphaPct);
+            if (volEl) volEl.value = String(volPct);
+            setText('bootAlphaVal', `${alphaPct}%`);
+            setText('bootVolVal', `${volPct}%`);
+
+            const customMedia = isPlainObject(boot.customMedia) ? boot.customMedia : {};
+            if ($('bootCustomLoop') && customMedia.loopPath) $('bootCustomLoop').value = customMedia.loopPath;
+            if ($('bootCustomIntro') && customMedia.introPath) $('bootCustomIntro').value = customMedia.introPath;
+          }
+
+          const bootCustomBtn = $('btnBootApplyCustom');
+          if (bootCustomBtn && !state.busy && !state.closed) {
+            bootCustomBtn.disabled = !supported || !boot.installed;
+          }
+          const bootPrefsBtn = $('btnBootSavePrefs');
+          if (bootPrefsBtn && !state.busy && !state.closed) {
+            bootPrefsBtn.disabled = !supported;
+          }
+
+          updateBootApplyButton();
+        }
+
+        function renderPet(pet) {
+          const supported = pet.supported !== false;
+          const note = $('petUnsupportedNote');
+          if (note) note.hidden = supported;
+
+          const petCheck = document.querySelector('input.moduleCheck[value="pet"]');
+          if (petCheck && !state.busy && !state.closed) {
+            petCheck.disabled = !supported;
+            if (!supported) petCheck.checked = false;
+          }
+
+          const wrap = $('petQuickActions');
+          const launchBtn = $('btnPetLaunch');
+          if (pet.error) {
+            setBadge('petBadge', 'err', '读取失败');
+            setText('petVersion', '—');
+            setText('petCached', '—');
+            setText('petRunning', '—');
+            setText('petShortcut', '—');
+            setText('petDir', '—');
+            if (wrap) wrap.hidden = true;
+            return;
+          }
+
+          if (!supported) {
+            setBadge('petBadge', 'muted', '当前系统不支持');
+            setText('petVersion', '不支持');
+            setText('petCached', '—');
+            setText('petRunning', '—');
+            setText('petShortcut', '—');
+            setText('petDir', '—');
+            if (wrap) wrap.hidden = true;
+            return;
+          }
+
+          setBadge('petBadge', pet.installed ? 'ok' : 'muted', pet.installed ? '已安装' : '未安装');
+          setText('petVersion', pet.version || (pet.installed ? '已安装' : '未安装'));
+          setText('petCached', pet.cachedTag || '—');
+          setText('petRunning', pet.running ? '运行中' : '未运行');
+          setText('petShortcut', pet.shortcutHint || '—');
+          setText('petDir', pet.pluginDir || '—');
+
+          if (wrap) wrap.hidden = !pet.installed;
+          if (launchBtn && !state.busy && !state.closed) {
+            launchBtn.disabled = !pet.installed;
+          }
+        }
+
+        function syncVoiceModeCards(mode) {
+          const next = mode === 'pack' || mode === 'custom' ? mode : 'tts';
+          state.selectedVoiceMode = next;
+          const select = $('voiceMode');
+          if (select) select.value = next;
+          document.querySelectorAll('.voiceModeBtn').forEach(btn => {
+            const active = btn.dataset.voiceMode === next;
+            btn.classList.toggle('selected', active);
+            btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+          });
+          const ttsPanel = $('voiceTtsPanel');
+          const packPanel = $('voicePackPanel');
+          const customPanel = $('voiceCustomPanel');
+          if (ttsPanel) ttsPanel.hidden = next !== 'tts';
+          if (packPanel) packPanel.hidden = next !== 'pack';
+          if (customPanel) customPanel.hidden = next !== 'custom';
+        }
+
+        function syncVoicePackCards(pack) {
+          const valid = new Set(['clean_chimes', 'peasant', 'glados', 'dota2_axe']);
+          const next = valid.has(pack) ? pack : 'clean_chimes';
+          state.selectedVoicePack = next;
+          document.querySelectorAll('.voicePackBtn').forEach(btn => {
+            const active = btn.dataset.voicePack === next;
+            btn.classList.toggle('selected', active);
+            btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+          });
+        }
+
+        function buildVoiceDraftPayload() {
+          return {
+            mode: state.selectedVoiceMode || 'tts',
+            pack: state.selectedVoicePack || 'clean_chimes',
+            completeText: ($('voiceCompleteText') && $('voiceCompleteText').value.trim()) || '任务已完成，请回来查看',
+            errorText: ($('voiceErrorText') && $('voiceErrorText').value.trim()) || '任务执行出错了，请回来检查',
+            customCompleteFile: ($('voiceCustomComplete') && $('voiceCustomComplete').value.trim()) || '',
+            customErrorFile: ($('voiceCustomError') && $('voiceCustomError').value.trim()) || ''
+          };
+        }
+
+        function renderVoice(voice) {
+          if (voice.error) {
+            setBadge('voiceBadge', 'err', '读取失败');
+            setText('voiceModeText', '—');
+            setText('voiceSourceText', '—');
+            setText('voiceCachedPacks', '—');
+            setText('voiceDir', '—');
+            return;
+          }
+
+          setBadge('voiceBadge', voice.installed ? 'ok' : 'muted', voice.installed ? '已安装' : '未安装');
+          const cfg = isPlainObject(voice.config) ? voice.config : {};
+          const modeLabel = cfg.mode === 'pack' ? 'OpenPeon 语音包' : cfg.mode === 'custom' ? '自定义音频' : '系统 TTS';
+          setText('voiceModeText', modeLabel);
+          setText(
+            'voiceSourceText',
+            cfg.mode === 'pack' ? cfg.pack || 'clean_chimes' : cfg.mode === 'custom' ? cfg.customCompleteFile || '未设置' : '中文语音播报'
+          );
+          const cached = Array.isArray(voice.cachedPacks) ? voice.cachedPacks : [];
+          setText('voiceCachedPacks', cached.length > 0 ? cached.join(', ') : '无');
+          setText('voiceDir', voice.pluginDir || '—');
+
+          if (!state.voiceFormDirty) {
+            syncVoiceModeCards(cfg.mode || 'tts');
+            syncVoicePackCards(cfg.pack || 'clean_chimes');
+            if ($('voiceCompleteText')) $('voiceCompleteText').value = cfg.completeText || '任务已完成，请回来查看';
+            if ($('voiceErrorText')) $('voiceErrorText').value = cfg.errorText || '任务执行出错了，请回来检查';
+            if ($('voiceCustomComplete')) $('voiceCustomComplete').value = cfg.customCompleteFile || '';
+            if ($('voiceCustomError')) $('voiceCustomError').value = cfg.customErrorFile || '';
+          }
         }
 
         function renderTargets(proxy) {
@@ -1979,7 +3059,7 @@
           }
         }
 
-        function renderUpdates(updates, clientVersion, clientUpdate) {
+        function renderUpdates(updates, clientVersion) {
           const card = $('updatesCard');
           card.hidden = false;
           card.open = true;
@@ -1990,36 +3070,13 @@
           const body = $('updatesBody');
           body.textContent = '';
 
-          const client = isPlainObject(clientUpdate) ? clientUpdate : state.clientUpdate;
-          if (client && client.latestVersion) {
-            const row = document.createElement('div');
-            row.className = 'updateRow';
-
-            const name = document.createElement('span');
-            name.textContent = 'Antigravity 客户端';
-
-            const tag = document.createElement('span');
-            tag.className = 'mono';
-            tag.textContent = `v${String(client.latestVersion).replace(/^v/i, '')}`;
-
-            row.append(name, tag);
-
-            const pending = isPlainObject(client.pendingUpdate) ? client.pendingUpdate : {};
-            if (pending.exists && (client.pendingMatchesLatest || client.updateAvailable !== true)) {
-              row.appendChild(makeBadge('ok', '待安装缓存就绪'));
-            } else if (client.updateAvailable === true) {
-              row.appendChild(makeBadge('warn', '可升级'));
-            } else if (client.updateAvailable === false) {
-              row.appendChild(makeBadge('ok', '已是最新'));
-            }
-
-            body.appendChild(row);
-          }
-
           const groups = [
             ['agy-capsule', updates.capsule],
             ['中文汉化', updates.localization],
-            ['透明代理（Windows 资产）', updates.proxy]
+            ['透明代理（Windows 资产）', updates.proxy],
+            ['AI 桌宠（antigravity-pet）', updates.pet],
+            ['MCP 加速（agy-fast）', updates.fast],
+            ['原生增强（agy-powertools）', updates.powertools]
           ];
 
           for (const [label, info] of groups) {
@@ -2054,6 +3111,27 @@
             const chip = $('chipL10n');
             chip.textContent = `${chip.textContent} · 上游 ${upstream}`;
           }
+
+          if (isPlainObject(updates.bootAnimation)) {
+            for (const [label, key] of [
+              ['开机动画 (Gemini)', 'gemini'],
+              ['开机动画 (Claude)', 'claude'],
+              ['开机动画 (GPT)', 'gpt']
+            ]) {
+              const info = updates.bootAnimation[key];
+              if (!info) continue;
+              const row = document.createElement('div');
+              row.className = 'updateRow';
+              const name = document.createElement('span');
+              name.textContent = label;
+              const tag = document.createElement('span');
+              tag.className = 'mono';
+              tag.textContent = info.tag || '检查失败';
+              row.append(name, tag);
+              if (info.error) row.appendChild(makeBadge('warn', '查询失败'));
+              body.appendChild(row);
+            }
+          }
         }
 
         async function refreshStatus(options = {}) {
@@ -2068,11 +3146,7 @@
 
           renderTopbar(data);
           renderModules(data);
-          state.clientUpdate = data.clientUpdate || state.clientUpdate;
-          renderClientUpdateBanner(state.clientUpdate);
-          if (state.updates) {
-            renderUpdates(state.updates, (data.localization || {}).clientVersion, state.clientUpdate);
-          }
+          if (state.updates) renderUpdates(state.updates, (data.localization || {}).clientVersion);
         }
 
         /* ----------------------------- 代理表单 ----------------------------- */
@@ -2259,7 +3333,7 @@
           const fakeIp = isPlainObject(cfg.fake_ip) ? cfg.fake_ip : {};
           const timeout = isPlainObject(cfg.timeout) ? cfg.timeout : {};
 
-          $('proxyType').value = proxy.type === 'http' ? 'http' : 'socks5';
+          syncProxyTypeCards(proxy.type === 'http' ? 'http' : 'socks5');
           $('proxyHost').value = proxy.host || '127.0.0.1';
           $('proxyPort').value = proxy.port === undefined || proxy.port === null ? 7890 : proxy.port;
           $('childInjection').checked = cfg.child_injection !== false;
@@ -2441,14 +3515,15 @@
         async function checkUpdates() {
           const data = await api('/api/updates/check', { method: 'POST', body: {} });
           state.updates = data.updates || {};
-          state.clientUpdate = data.clientUpdate || state.clientUpdate;
-          renderClientUpdateBanner(state.clientUpdate);
-          renderUpdates(state.updates, data.clientVersion, data.clientUpdate);
+          renderUpdates(state.updates, data.clientVersion);
 
           const labels = [
             ['capsule', 'agy-capsule'],
             ['localization', '中文汉化'],
-            ['proxy', '透明代理']
+            ['proxy', '透明代理'],
+            ['pet', 'AI 桌宠'],
+            ['fast', 'agy-fast'],
+            ['powertools', 'agy-powertools']
           ];
           const lines = ['已检查上游最新版本：'];
           for (const [key, label] of labels) {
@@ -2457,48 +3532,65 @@
               `${label}: ${info.tag || '检查失败'}${info.error ? `（${info.error}）` : ''}`
             );
           }
-
-          const client = state.clientUpdate;
-          if (client && client.clientVersion) {
-            let line = `客户端版本 v${String(client.clientVersion).replace(/^v/i, '')}`;
-            if (client.latestVersion) {
-              line += ` · 远端最新 v${String(client.latestVersion).replace(/^v/i, '')}`;
+          if (isPlainObject(state.updates.bootAnimation)) {
+            for (const key of ['gemini', 'claude', 'gpt']) {
+              const info = state.updates.bootAnimation[key] || {};
+              lines.push(
+                `开机动画 (${key}): ${info.tag || '检查失败'}${info.error ? `（${info.error}）` : ''}`
+              );
             }
-            if (client.updateAvailable === true) line += '（可升级）';
-            else if (client.updateAvailable === false) line += '（已是最新）';
-            if (client.autoUpdateBlocked) line += '（macOS 重签后应用内自动更新被拦截）';
-            lines.push(line);
           }
-          if (client && client.remoteError) lines.push(`客户端更新检查失败：${client.remoteError}`);
-
           appendLog(lines);
           toast('上游版本检查完成', 'ok');
         }
 
-        async function runClientUpgrade({ dryRun = false } = {}) {
-          const l10n = getL10nOptions();
-          const cdpMode = selectedCdpMode();
-          const label = dryRun ? '客户端升级演练' : '客户端升级';
-
-          if (!dryRun) {
-            const confirmed = window.confirm(
-              '将用校验通过的官方安装包替换当前 Antigravity.app，并在完成后自动恢复已启用的汉化 / 代理 / 胶囊补丁。继续吗？'
-            );
-            if (!confirmed) return;
+        async function runBootThemeAction(dryRun) {
+          const theme = state.selectedBootTheme || 'gemini';
+          const boot = state.status && state.status.bootAnimation;
+          if (!dryRun && boot && boot.installed && boot.activeTheme === theme) {
+            return;
           }
-
-          appendLog([`开始${label}…`]);
-          const data = await api('/api/actions/upgrade', {
+          if (!dryRun && !window.confirm(`将切换开机动画插画为「${BOOT_THEME_LABELS[theme] || theme}」（首次使用该插画会自动从上游下载缓存）。继续吗？`)) {
+            return;
+          }
+          appendLog([dryRun ? `开始演练切换开机动画 (${theme})…` : `开始应用开机动画插画 (${theme})…`]);
+          const data = await api('/api/boot/theme', {
             method: 'POST',
-            body: { dryRun, ...l10n, ...(cdpMode ? { cdpMode } : {}) }
+            body: { theme, dryRun: Boolean(dryRun) }
           });
-
           if (Array.isArray(data.logs) && data.logs.length > 0) appendLog(data.logs);
-          const success = data.ok !== false;
-          toast(
-            success ? `${label}完成` : `${label}未完全成功，请查看日志`,
-            success ? 'ok' : 'warn'
-          );
+          toast(dryRun ? '开机动画演练完成' : `已切换开机动画为 ${theme}`, 'ok');
+          await refreshStatus();
+        }
+
+        async function saveBootPrefsFromPanel() {
+          const payload = {
+            playIntro: Boolean($('bootPlayIntro') && $('bootPlayIntro').checked),
+            loopBackground: Boolean($('bootLoopBackground') && $('bootLoopBackground').checked),
+            residualAlpha: Number($('bootResidualAlpha') ? $('bootResidualAlpha').value : 25) / 100,
+            introVolume: Number($('bootIntroVolume') ? $('bootIntroVolume').value : 100) / 100
+          };
+          const data = await api('/api/boot/config', { method: 'POST', body: payload });
+          state.bootPrefsDirty = false;
+          if (Array.isArray(data.logs) && data.logs.length > 0) appendLog(data.logs);
+          toast('开机动画与壁纸参数已保存', 'ok');
+          await refreshStatus();
+        }
+
+        async function applyCustomBootMediaFromPanel() {
+          const loopPath = ($('bootCustomLoop') && $('bootCustomLoop').value.trim()) || '';
+          const introPath = ($('bootCustomIntro') && $('bootCustomIntro').value.trim()) || '';
+          if (!loopPath && !introPath) {
+            toast('请至少填写 loop.mp4 或 intro.mp4 路径', 'warn');
+            return;
+          }
+          const data = await api('/api/boot/custom-media', {
+            method: 'POST',
+            body: { loopPath, introPath }
+          });
+          state.bootPrefsDirty = false;
+          if (Array.isArray(data.logs) && data.logs.length > 0) appendLog(data.logs);
+          toast('自定义本地 MP4 已替换并生效', 'ok');
           await refreshStatus();
         }
 
@@ -2538,6 +3630,16 @@
             pathname = '/api/actions/install';
             body = { only: modules, dryRun: action === 'dry-run', ...l10n };
             if (modules.includes('capsule') && cdpMode) body.cdpMode = cdpMode;
+            if (modules.includes('boot')) body.bootTheme = state.selectedBootTheme || 'gemini';
+            if (modules.includes('voice')) {
+              const voiceDraft = buildVoiceDraftPayload();
+              if (action === 'install' && state.voiceFormDirty) {
+                await api('/api/voice/config', { method: 'POST', body: { ...voiceDraft, downloadPack: false } });
+                state.voiceFormDirty = false;
+              }
+              body.voiceMode = voiceDraft.mode;
+              body.voicePack = voiceDraft.pack;
+            }
           } else if (action === 'restore') {
             pathname = '/api/actions/restore';
             body = { dryRun: false, ...l10n };
@@ -2553,12 +3655,94 @@
 
           if (Array.isArray(data.logs) && data.logs.length > 0) appendLog(data.logs);
 
+          if (data.detached === true) {
+            toast('已启动独立后台任务：Antigravity 将关闭并自动应用补丁，请稍候…', 'warn');
+            return;
+          }
+
           const success = data.ok !== false;
           toast(
             success ? `${labels[action]}完成` : `${labels[action]}未完全成功，请查看日志`,
             success ? 'ok' : 'warn'
           );
 
+          await refreshStatus();
+        }
+
+        async function installPanelPluginFromPanel() {
+          appendLog(['正在安装 / 同步 agy-aio 侧栏控制面板插件…']);
+          const data = await api('/api/panel/install', { method: 'POST', body: {} });
+          if (Array.isArray(data.logs) && data.logs.length > 0) appendLog(data.logs);
+          toast('agy-aio 侧栏插件已安装，请在 Antigravity 插件面板启用', 'ok');
+          await refreshStatus();
+        }
+
+        async function uninstallPanelPluginFromPanel() {
+          if (!window.confirm('确定从 Antigravity 移除 agy-aio 侧栏控制面板插件吗？（个人配置保留）')) {
+            return;
+          }
+          appendLog(['正在卸载 agy-aio 侧栏控制面板插件…']);
+          const data = await api('/api/panel/uninstall', { method: 'POST', body: {} });
+          if (Array.isArray(data.logs) && data.logs.length > 0) appendLog(data.logs);
+          toast('agy-aio 侧栏插件已卸载', 'ok');
+          await refreshStatus();
+        }
+
+        async function installPluginFromCard(kind, label) {
+          appendLog([`正在安装 / 更新 ${label}…`]);
+          const data = await api(`/api/${kind}/install`, { method: 'POST', body: {} });
+          if (Array.isArray(data.logs) && data.logs.length > 0) appendLog(data.logs);
+          toast(`${label} 已安装就绪（请在插件面板确认启用或重启生效）`, 'ok');
+          await refreshStatus();
+        }
+
+        async function uninstallPluginFromCard(kind, label) {
+          if (!window.confirm(`确定卸载 ${label} 吗？（个人配置与会话记录保留）`)) return;
+          appendLog([`正在卸载 ${label}…`]);
+          const data = await api(`/api/${kind}/uninstall`, { method: 'POST', body: {} });
+          if (Array.isArray(data.logs) && data.logs.length > 0) appendLog(data.logs);
+          toast(`${label} 已卸载`, 'ok');
+          await refreshStatus();
+        }
+
+        async function launchPetFromPanel() {
+          const data = await api('/api/pet/launch', { method: 'POST', body: {} });
+          toast(data.ok ? '已请求启动 AI 桌宠' : '启动 AI 桌宠未完成，请先确认已安装', data.ok ? 'ok' : 'warn');
+          appendLog([data.ok ? '已启动 AI 桌宠。' : `启动 AI 桌宠未完成：${JSON.stringify(data.result || {})}`]);
+          await refreshStatus();
+        }
+
+        async function testVoiceFromPanel() {
+          const voiceDraft = buildVoiceDraftPayload();
+          appendLog([`正在试听完工语音（模式：${voiceDraft.mode}${voiceDraft.mode === 'pack' ? ` / ${voiceDraft.pack}` : ''}）…`]);
+          const data = await api('/api/voice/test', {
+            method: 'POST',
+            body: { event: 'complete', config: voiceDraft }
+          });
+          toast(data.ok ? '已触发试听播放' : '试听失败', data.ok ? 'ok' : 'warn');
+        }
+
+        async function saveVoiceFromPanel() {
+          const voiceDraft = buildVoiceDraftPayload();
+          appendLog([`正在保存完工语音配置（模式：${voiceDraft.mode}）…`]);
+          const data = await api('/api/voice/config', { method: 'POST', body: voiceDraft });
+          state.voiceFormDirty = false;
+          if (Array.isArray(data.logs) && data.logs.length > 0) appendLog(data.logs);
+          toast('完工语音设置已保存', 'ok');
+          await refreshStatus();
+        }
+
+        async function saveMirrorFromPanel(rawValue) {
+          const value = rawValue === undefined || rawValue === null ? '' : String(rawValue).trim();
+          const data = await api('/api/mirror', {
+            method: 'POST',
+            body: { mirror: value }
+          });
+          const mirrorInfo = (data && data.mirror) || {};
+          renderMirror(mirrorInfo);
+          const desc = mirrorInfo.mirror ? `已切换 GitHub 镜像：${mirrorInfo.mirror}` : '已切换为 GitHub 直连';
+          appendLog([desc]);
+          toast(desc, 'ok');
           await refreshStatus();
         }
 
@@ -2602,15 +3786,6 @@
           );
 
           $('btnUpdates').addEventListener('click', () => withBusy(checkUpdates));
-          $('btnBannerDryUpgrade').addEventListener('click', () =>
-            withBusy(() => runClientUpgrade({ dryRun: true }))
-          );
-          $('btnBannerUpgrade').addEventListener('click', () =>
-            withBusy(() => runClientUpgrade())
-          );
-          $('btnUpgradeClient').addEventListener('click', () =>
-            withBusy(() => runClientUpgrade())
-          );
           $('btnLaunch').addEventListener('click', () => withBusy(launchCdp));
           $('btnShutdown').addEventListener('click', () => withBusy(shutdownPanel));
           $('btnDetect').addEventListener('click', () => withBusy(detectPort));
@@ -2619,8 +3794,33 @@
           $('btnAddRule').addEventListener('click', addRule);
           $('btnApplyJson').addEventListener('click', applyJsonToForm);
 
+          for (const button of document.querySelectorAll('.cdpModeBtn')) {
+            button.addEventListener('click', () => {
+              state.cdpModeTouched = true;
+              syncCdpModeCards(button.dataset.cdpMode);
+            });
+          }
+
+          for (const button of document.querySelectorAll('.l10nModeBtn')) {
+            button.addEventListener('click', () => {
+              syncL10nModeCards(button.dataset.l10nMode);
+            });
+          }
+
+          for (const button of document.querySelectorAll('.proxyTypeBtn')) {
+            button.addEventListener('click', () => {
+              syncProxyTypeCards(button.dataset.proxyType);
+              syncRawFromForm();
+            });
+          }
+
+          $('proxyType').addEventListener('change', () => {
+            syncProxyTypeCards($('proxyType').value);
+          });
+
           $('cdpMode').addEventListener('change', () => {
             state.cdpModeTouched = true;
+            syncCdpModeCards($('cdpMode').value);
           });
 
           $('btnClearLog').addEventListener('click', () => {
@@ -2635,6 +3835,98 @@
             );
           }
 
+          for (const button of document.querySelectorAll('.bootThemeBtn')) {
+            button.addEventListener('click', () => {
+              state.bootThemeTouched = true;
+              selectBootTheme(button.dataset.bootTheme);
+            });
+          }
+
+          $('btnBootApply').addEventListener('click', () => withBusy(() => runBootThemeAction(false)));
+          $('btnBootSavePrefs').addEventListener('click', () => withBusy(saveBootPrefsFromPanel));
+          $('btnBootApplyCustom').addEventListener('click', () => withBusy(applyCustomBootMediaFromPanel));
+
+          const alphaEl = $('bootResidualAlpha');
+          if (alphaEl) {
+            alphaEl.addEventListener('input', () => {
+              state.bootPrefsDirty = true;
+              setText('bootAlphaVal', `${alphaEl.value}%`);
+            });
+          }
+          const volEl = $('bootIntroVolume');
+          if (volEl) {
+            volEl.addEventListener('input', () => {
+              state.bootPrefsDirty = true;
+              setText('bootVolVal', `${volEl.value}%`);
+            });
+          }
+          for (const id of ['bootPlayIntro', 'bootLoopBackground', 'bootCustomLoop', 'bootCustomIntro']) {
+            const el = $(id);
+            if (el) {
+              el.addEventListener('change', () => {
+                state.bootPrefsDirty = true;
+              });
+            }
+          }
+          $('btnPetLaunch').addEventListener('click', () => withBusy(launchPetFromPanel));
+          $('btnVoiceTest').addEventListener('click', () => withBusy(testVoiceFromPanel));
+          $('btnVoiceSave').addEventListener('click', () => withBusy(saveVoiceFromPanel));
+          $('btnFastInstall').addEventListener('click', () => withBusy(() => installPluginFromCard('fast', 'agy-fast')));
+          $('btnFastUninstall').addEventListener('click', () => withBusy(() => uninstallPluginFromCard('fast', 'agy-fast')));
+          $('btnPowertoolsInstall').addEventListener('click', () => withBusy(() => installPluginFromCard('powertools', 'agy-powertools')));
+          $('btnPowertoolsUninstall').addEventListener('click', () => withBusy(() => uninstallPluginFromCard('powertools', 'agy-powertools')));
+          $('btnPanelPluginInstall').addEventListener('click', () => withBusy(installPanelPluginFromPanel));
+          $('btnPanelPluginUninstall').addEventListener('click', () => withBusy(uninstallPanelPluginFromPanel));
+
+          const mirrorSelect = $('mirrorSelect');
+          const mirrorCustomInput = $('mirrorCustomInput');
+          const mirrorSaveBtn = $('btnMirrorSave');
+          if (mirrorSelect && mirrorCustomInput && mirrorSaveBtn) {
+            mirrorSelect.addEventListener('change', () => {
+              if (mirrorSelect.value === 'custom') {
+                mirrorCustomInput.hidden = false;
+                mirrorSaveBtn.hidden = false;
+                mirrorCustomInput.focus();
+              } else {
+                mirrorCustomInput.hidden = true;
+                mirrorSaveBtn.hidden = true;
+                withBusy(() => saveMirrorFromPanel(mirrorSelect.value));
+              }
+            });
+            mirrorSaveBtn.addEventListener('click', () =>
+              withBusy(() => saveMirrorFromPanel(mirrorCustomInput.value))
+            );
+            mirrorCustomInput.addEventListener('keydown', event => {
+              if (event.key === 'Enter') {
+                event.preventDefault();
+                withBusy(() => saveMirrorFromPanel(mirrorCustomInput.value));
+              }
+            });
+          }
+
+          for (const button of document.querySelectorAll('.voiceModeBtn')) {
+            button.addEventListener('click', () => {
+              state.voiceFormDirty = true;
+              syncVoiceModeCards(button.dataset.voiceMode);
+            });
+          }
+
+          for (const button of document.querySelectorAll('.voicePackBtn')) {
+            button.addEventListener('click', () => {
+              state.voiceFormDirty = true;
+              syncVoicePackCards(button.dataset.voicePack);
+            });
+          }
+
+          for (const inputId of ['voiceCompleteText', 'voiceErrorText', 'voiceCustomComplete', 'voiceCustomError']) {
+            const el = $(inputId);
+            if (el) {
+              el.addEventListener('input', () => {
+                state.voiceFormDirty = true;
+              });
+            }
+          }
+
           const formInputs = document.querySelectorAll('#proxyCard input, #proxyCard select, #proxyCard textarea');
           for (const input of formInputs) {
             input.addEventListener('input', syncRawFromForm);
@@ -2642,8 +3934,26 @@
           }
         }
 
+        if (IS_SIDECAR) {
+          document.body.classList.add('sidecar');
+          const foot = document.querySelector('.foot');
+          if (foot) {
+            foot.textContent = '当前以 Antigravity Sidecar 侧栏插件模式运行；涉及关闭客户端的补丁将脱离后台安全执行。';
+          }
+          window.addEventListener('message', event => {
+            if (event && event.data && event.data.type === 'theme-change' && readThemeChoice() === 'system') {
+              applyTheme('system');
+            }
+          });
+        }
+
         applyTheme(readThemeChoice());
         wire();
+        syncCdpModeCards($('cdpMode') ? $('cdpMode').value : 'native');
+        syncL10nModeCards($('l10nMode') ? $('l10nMode').value : 'auto');
+        syncProxyTypeCards($('proxyType') ? $('proxyType').value : 'socks5');
+        syncVoiceModeCards('tts');
+        syncVoicePackCards('clean_chimes');
         appendLog(['控制面板已就绪，正在读取状态…']);
 
         refreshStatus({ reloadForm: true }).catch(error => {
