@@ -4,6 +4,12 @@
 
 > 本项目是非官方社区项目，与 Google 无隶属关系。所有对 Antigravity 安装目录的修改都会先备份，并支持一键还原。
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/ui-dark.png" />
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/ui-light.png" />
+  <img alt="agy-aio Web 控制面板预览" src="docs/images/ui-light.png" width="100%" />
+</picture>
+
 ## 核心与可选能力
 
 | 组件 | 定位 | 你能得到什么 | 实现方式 |
@@ -207,6 +213,14 @@ Windows 可双击 `ui.bat`，或在命令提示符中运行 `ui.bat`。面板只
 - **选项卡切换与参数微调**：通过选项卡卡片直观选择 CDP 启动模式（免壳原版 App / 独立启动器 / 关闭底栏胶囊）、汉化模式（`auto` / `online` / `local`）、开机动画插画（支持在卡片内折叠区调整播放开关、壁纸透明度、开场音量或替换本地 `.mp4`）、AI 桌宠一键启动，以及完工语音模式试听与保存。
 - **检查更新与一键维护**：检查各组件上游 Release 版本与客户端兼容性，勾选需要的模块后执行演练预览、安装、更新后恢复或卸载。
 
+**浅色主题**（代理配置、连通性测试与三合一状态总览）：
+
+![agy-aio 控制面板浅色主题](docs/images/ui-light.png)
+
+**深色主题**（含顶部客户端更新横幅与操作日志）：
+
+![agy-aio 控制面板深色主题](docs/images/ui-dark.png)
+
 ## 全部 CLI 命令速查
 
 未创建全局命令时，把下表中的 `agy-aio` 替换为 `node bin/agy-aio.mjs`。也可以按照 `install.sh` 结束时的提示，把入口链接到 `~/.local/bin/agy-aio`。通用网络命令均支持全局选项 `--mirror <url|id>`（如 `--mirror ghfast` / `--mirror direct`）。
@@ -308,6 +322,10 @@ agy-aio panel uninstall --yes    # 卸载插件（保留 ~/.agy-aio/ 下的个�
 agy-aio --mirror ghfast update --apply
 agy-aio --mirror direct status
 ```
+
+`agy-aio status` 终端状态报告示例：
+
+![agy-aio status 终端状态报告](docs/images/cli-status.png)
 
 ## 客户端更新后一键恢复
 
